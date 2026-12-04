@@ -1,0 +1,56 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Cafe Server</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<style>
+:root{--bg:#0e1116;--panel:#171b23;--panel2:#1e2430;--line:#2a3242;--ink:#e7ebf3;--muted:#8a94a8;--accent:#4da3ff;--ok:#2fbf71;--warn:#f0a030;--bad:#ef5a6f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,'Segoe UI',sans-serif;padding:20px;display:flex;flex-direction:column;gap:14px;height:100vh}
+h1{margin:0;font-size:20px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.grow{flex:1;min-width:0}.muted{color:var(--muted)}
+button{background:var(--panel2);border:1px solid var(--line);color:inherit;border-radius:9px;padding:8px 14px;font:inherit;cursor:pointer}button:hover{border-color:var(--accent)}button:disabled{opacity:.45;cursor:default}
+button.pri{background:var(--accent);border-color:var(--accent);color:#06121f;font-weight:700}button.dng{color:var(--bad)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:5px 14px;border-radius:99px;background:var(--panel2);font-weight:700}.dot{width:10px;height:10px;border-radius:50%;background:var(--muted)}
+.running .dot{background:var(--ok)}.starting .dot{background:var(--warn)}.error .dot{background:var(--bad)}
+.addr{display:flex;gap:8px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 10px}.addr code{flex:1;font-size:14px;overflow:hidden;text-overflow:ellipsis}
+.addr button{padding:3px 10px;font-size:12px}
+.key{font:700 22px ui-monospace,Consolas,monospace;letter-spacing:.08em}
+#log{flex:1;min-height:120px;background:#07090d;border:1px solid var(--line);border-radius:10px;padding:10px;overflow:auto;font:12px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;color:#b9c3d6}
+label.chk{display:flex;gap:8px;align-items:center}input[type=number]{width:90px;background:var(--bg);border:1px solid var(--line);border-radius:8px;color:inherit;padding:6px 8px;font:inherit}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:760px){.cols{grid-template-columns:1fr}}
+.hint{font-size:12px;color:var(--muted)}
+</style></head><body>
+<div class="row"><h1>Cafe Server</h1><span class="pill" id="pill"><span class="dot"></span><span id="st">Stopped</span></span><span class="grow"></span>
+<button class="pri" id="open">Open manager console</button></div>
+<div class="row"><button id="start">Start</button><button id="stop" class="dng">Stop</button><button id="restart">Restart</button>
+<span class="muted" id="hostname"></span></div>
+<div class="cols">
+ <div class="card"><b>Addresses</b><span class="hint">Open these in a browser on any PC in the cafe. Customer PCs use the same address in their client config.</span><div id="urls" class="stack"></div></div>
+ <div class="card"><b>PC enrollment key</b><span class="hint">Each new customer PC needs this once.</span><div class="addr"><span class="key" id="key">…</span><span class="grow"></span><button id="ckey">Copy</button></div>
+  <div class="row"><b>HTTPS</b> <span id="https" class="muted"></span><span class="grow"></span><button id="cert">Create HTTPS certificate</button></div><span class="hint" id="certhint"></span></div>
+</div>
+<div class="card"><div class="row"><b>Tools</b><span class="grow"></span>
+ <button id="backup">Back up database now</button><button id="fb">Open backups</button><button id="fc">Open certificates folder</button></div>
+ <div class="row"><label class="chk"><input type="checkbox" id="auto"> Start the server when this app opens</label>
+ <label class="chk"><input type="checkbox" id="login"> Open this app when Windows starts</label>
+ <label class="chk">Port <input type="number" id="port" min="1024" max="65535"></label><span class="hint">(restart the server after changing)</span></div></div>
+<div class="muted">Activity</div><div id="log" role="log"></div>
+<script>
+const $=s=>document.getElementById(s);let S=null;
+const label={stopped:'Stopped',starting:'Starting…',running:'Running',error:'Error'};
+function draw(s){S=s;$('pill').className='pill '+s.state;$('st').textContent=label[s.state]||s.state;$('hostname').textContent='This PC: '+s.host;
+ $('start').disabled=s.state==='running'||s.state==='starting';$('stop').disabled=s.state==='stopped';$('restart').disabled=s.state==='stopped';$('open').disabled=s.state!=='running';
+ $('urls').innerHTML=s.urls.map(u=>`<div class="addr"><code>${u}</code><button data-copy="${u}">Copy</button></div>`).join('');
+ $('key').textContent=s.enrollKey||(s.state==='running'?'…':'Start the server');
+ $('https').textContent=s.https?'certificate found'+(s.scheme==='https'?' · server is using it':' · restart the server to use it'):'not set up (traffic is not encrypted)';
+ $('certhint').textContent=s.https?'':'Needs OpenSSL. If it fails, run: winget install ShiningLight.OpenSSL.Light';
+ $('auto').checked=s.autoStartServer;$('login').checked=s.login;if(document.activeElement!==$('port'))$('port').value=s.port;
+ const l=$('log'),near=l.scrollHeight-l.scrollTop-l.clientHeight<60;l.textContent=s.logs.join('\n');if(near)l.scrollTop=l.scrollHeight}
+admin.onStatus(draw);admin.status().then(draw);
+$('start').onclick=()=>admin.start();$('stop').onclick=()=>admin.stop();$('restart').onclick=()=>admin.restart();
+$('open').onclick=()=>admin.openConsole();$('ckey').onclick=()=>S.enrollKey&&admin.copy(S.enrollKey);
+$('urls').onclick=e=>{const b=e.target.closest('[data-copy]');if(b){admin.copy(b.dataset.copy);b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1200)}};
+$('cert').onclick=async()=>{$('cert').disabled=true;await admin.makeCert();$('cert').disabled=false};
+$('backup').onclick=async()=>{$('backup').disabled=true;await admin.backup();$('backup').disabled=false};
+$('fb').onclick=()=>admin.openFolder('backups');$('fc').onclick=()=>admin.openFolder('certs');
+$('auto').onchange=e=>admin.set('autoStartServer',e.target.checked);$('login').onchange=e=>admin.set('login',e.target.checked);
+$('port').onchange=e=>admin.set('port',e.target.value);
+</script></body></html>

@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111315"><title>Cafe Manager</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#111315;color:#e8eaed;font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:24px calc(24px + env(safe-area-inset-right)) 24px calc(24px + env(safe-area-inset-left))}
+main{width:100%;max-width:420px}h1{font-size:22px;margin:0 0 6px}p{color:#9aa0a6;margin:0 0 18px}
+label{display:block;font-size:14px;color:#9aa0a6;margin-bottom:6px}
+input{width:100%;height:48px;border-radius:10px;border:1px solid #33383d;background:#1a1d21;color:inherit;padding:0 14px;font-size:16px}
+button{width:100%;height:48px;margin-top:14px;border:0;border-radius:10px;background:#4da3ff;color:#06121f;font-weight:600;font-size:16px}
+#err{color:#ffb454;min-height:1.5em;margin-top:12px;font-size:14px}
+</style></head><body><main>
+<h1>Cafe Manager</h1><p>Enter your cafe server address, the same one you open on the office PC.</p>
+<form id="f"><label for="u">Server address</label><input id="u" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://192.168.1.10:3000" required>
+<button>Connect</button></form><div id="err" role="status"></div>
+<script>
+const $=id=>document.getElementById(id);let saved='';try{saved=localStorage.getItem('cafe-server')||''}catch(e){}
+$('u').value=saved;
+function norm(v){v=v.trim().replace(/\/+$/,'');if(!/^https?:\/\//i.test(v))v='http://'+v;return v}
+async function go(url){$('err').textContent='Connecting...';
+  try{const c=new AbortController();setTimeout(()=>c.abort(),7000);await fetch(url+'/manifest.webmanifest',{signal:c.signal,mode:'no-cors'})}
+  catch(e){$('err').textContent='Could not reach '+url+'. Check the address, that your phone is on the cafe network (or VPN), and that the server is running. For https with a self-signed certificate, install the certificate on the phone first (see the setup guide).';return}
+  try{localStorage.setItem('cafe-server',url)}catch(e){}location.href=url+'/'}
+$('f').onsubmit=e=>{e.preventDefault();go(norm($('u').value))};
+if(saved&&location.hash!=='#change')go(saved);
+</script></main></body></html>

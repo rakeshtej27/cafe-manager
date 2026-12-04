@@ -1,0 +1,32 @@
+# Builds the Android app (APK) on GitHub. Run: Actions > Build mobile app > Run workflow. Download the APK from the run's Artifacts.
+# iOS cannot be built on GitHub without an Apple developer account; see mobile/README.md.
+name: Build mobile app
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: mobile } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - run: npm install --no-audit --no-fund
+      - run: npx cap add android
+      - run: node patch-native.js
+      - run: npx @capacitor/assets generate --android --assetPath resources || true
+      - run: npx cap sync android
+      - run: ./gradlew assembleDebug
+        working-directory: mobile/android
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk CafeManager.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: CafeManager-android, path: mobile/CafeManager.apk }
+      - if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with: { files: mobile/CafeManager.apk }

@@ -1,0 +1,27 @@
+{
+  "name": "cafe-manager",
+  "version": "1.9.0",
+  "description": "Internet cafe / gaming center PC management: server, manager console, lock-screen client",
+  "scripts": {
+    "server": "node server/index.js",
+    "client": "electron client/main.js",
+    "sim": "node server/simclient.js",
+    "test": "node server/test.js",
+    "cert": "node scripts/make-cert.js",
+    "backup": "node -e \"require('./server/backup').runBackup().then(f=>console.log('saved',f))\"",
+    "admin": "electron admin/main.js",
+    "build:client": "node scripts/build-client.js",
+    "cluster": "node scripts/cluster.js",
+    "build:client:linux": "node scripts/build-client.js --linux"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.5.0",
+    "express": "^4.21.0",
+    "selfsigned": "^2.4.1",
+    "socket.io": "^4.8.0",
+    "socket.io-client": "^4.8.0"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0"
+  }
+}

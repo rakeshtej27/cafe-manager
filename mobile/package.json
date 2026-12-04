@@ -1,0 +1,19 @@
+{
+  "name": "cafe-manager-mobile",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Android / iOS wrapper for the Cafe Manager console",
+  "scripts": {
+    "android": "cap add android && node patch-native.js && cap sync android",
+    "ios": "cap add ios && node patch-native.js && cap sync ios"
+  },
+  "dependencies": {
+    "@capacitor/android": "6.1.2",
+    "@capacitor/cli": "6.1.2",
+    "@capacitor/core": "6.1.2",
+    "@capacitor/ios": "6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "3.0.5"
+  }
+}

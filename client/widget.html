@@ -1,0 +1,47 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Session</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'">
+<link rel="stylesheet" href="shared.css">
+<style>
+html,body{background:transparent!important;margin:0;height:100%;overflow:hidden;user-select:none}
+/* half circle (dome) that shows only the time; drag it anywhere, click to open */
+#ball{position:absolute;left:0;top:0;width:76px;height:38px;border-radius:38px 38px 0 0;border:1px solid rgba(255,255,255,.28);border-bottom:0;background:rgba(20,23,26,.5);color:#fff;padding:0;
+  display:flex;align-items:flex-end;justify-content:center;cursor:grab;touch-action:none;box-sizing:border-box;box-shadow:0 -2px 10px rgba(0,0,0,.3)}
+#ball:hover{background:rgba(20,23,26,.78)}#ball.drag{cursor:grabbing}
+#ball b{font-size:14px;font-weight:600;line-height:1;padding-bottom:6px;pointer-events:none}
+#ball.low{border-color:var(--warn)}#ball.low b{color:var(--warn)}
+#panel{position:absolute;left:0;top:0;display:none;align-items:center;gap:8px;height:48px;padding:0 6px 0 14px;background:rgba(20,23,26,.94);border:1px solid var(--line);border-radius:24px}
+.open #panel{display:flex}.open #ball{display:none}
+#box{-webkit-app-region:drag;cursor:move;padding-right:4px}
+.t{font-size:17px;font-weight:600;line-height:1}.m{color:var(--muted);font-size:11px;margin-top:2px;white-space:nowrap}
+.btn{height:30px;padding:0 10px;font-size:12.5px;-webkit-app-region:no-drag}
+.hide{width:30px;padding:0;border-radius:50%}
+.low .t{color:var(--warn)}
+#toast{position:fixed;left:0;top:0;width:100%;height:48px;background:var(--warn);color:#1b1405;display:none;align-items:center;padding:0 16px;font-weight:600;font-size:13px;z-index:9;line-height:1.2;overflow:hidden;border-radius:24px;box-sizing:border-box}
+</style></head><body>
+<button id="ball" aria-label="Session time. Click to open, drag to move"><b class="num" id="bt">0:00</b></button>
+<div id="panel"><div id="box" title="Drag to move"><div class="t num" id="time">0:00</div><div class="m num" id="money"></div></div>
+<button class="btn" id="desk">Desktop</button><button class="btn danger" id="out">Sign out</button><button class="btn hide" id="hide" aria-label="Hide" title="Hide">×</button></div>
+<div id="toast"></div>
+<script src="shared.js"></script>
+<script>
+let info={currency:'$'},s=null,base=0,at=0,openT=null,openAt=0;
+const fmt=n=>money(info.currency,n);
+function setOpen(o){if(!o&&Date.now()-openAt<600)return;if(o)openAt=Date.now();document.body.classList.toggle('open',o);cafe.widgetOpen(o);clearTimeout(openT);if(o)openT=setTimeout(()=>{if(!document.querySelector('#panel:hover'))setOpen(false)},12000)}
+function show(){if(!s)return;$('money').textContent=s.free?'Free session':fmt(s.balance)+(s.seconds>0?' + '+dur(s.seconds):'')+' · '+fmt(s.rate)+'/h';
+  const left=!s.free&&s.rate>0&&!(s.seconds>0)?s.balance/s.rate*3600:Infinity;$('box').classList.toggle('low',left<300);$('ball').classList.toggle('low',left<300)}
+cafe.onState(st=>{info=st.info;s=st.session;if(s){base=s.elapsed;at=Date.now();show()}else setOpen(false)});
+cafe.onTick(x=>{s=x;base=x.elapsed;at=Date.now();show()});
+setInterval(()=>{if(s){const v=dur(base+(Date.now()-at)/1000);$('time').textContent=v;$('bt').textContent=v}},250);
+cafe.onToast(t=>{setOpen(true);const e=$('toast');e.textContent=t;e.style.display='flex';setTimeout(()=>e.style.display='none',6000)});
+// drag the half circle anywhere; a press that barely moves is a click
+const ball=$('ball');let drag=null;
+ball.addEventListener('pointerdown',e=>{ball.setPointerCapture(e.pointerId);drag={ox:e.clientX,oy:e.clientY,moved:false}});
+ball.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.screenX-e.clientX,dy=e.screenY-e.clientY;
+  if(!drag.moved&&Math.hypot(e.clientX-drag.ox,e.clientY-drag.oy)>4){drag.moved=true;ball.classList.add('drag')}
+  if(drag.moved)cafe.widgetMove(e.screenX-drag.ox,e.screenY-drag.oy,false)});
+ball.addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;ball.classList.remove('drag');
+  if(d.moved)cafe.widgetMove(e.screenX-d.ox,e.screenY-d.oy,true);else setOpen(true)});
+ball.addEventListener('pointercancel',()=>{drag=null;ball.classList.remove('drag')});
+$('hide').onclick=()=>setOpen(false);
+$('out').onclick=()=>cafe.logout();$('desk').onclick=()=>cafe.focusDesktop();
+</script></body></html>

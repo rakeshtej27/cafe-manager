@@ -1,0 +1,8 @@
+{
+  "server": "http://localhost:3000",
+  "hostName": "PC-01",
+  "enrollKey": "paste the key shown in the server console",
+  "caFile": "ca.pem",
+  "allowExit": false,
+  "dev": false
+}

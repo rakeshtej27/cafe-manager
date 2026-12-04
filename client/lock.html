@@ -1,0 +1,89 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Sign in</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'">
+<link rel="stylesheet" href="shared.css">
+<style>
+.scrim{position:fixed;inset:0;z-index:1;background:linear-gradient(90deg,rgba(9,11,13,.88) 0,rgba(9,11,13,.72) 460px,rgba(9,11,13,.18) 100%)}
+.lock{position:relative;z-index:2;height:100%;display:grid;grid-template-rows:auto 1fr auto;padding:40px 56px}
+.brand{font-size:18px;font-weight:600;letter-spacing:.01em}
+.pcname{color:var(--muted);font-size:13px;margin-top:2px}
+form{align-self:center;width:340px;display:flex;flex-direction:column;gap:16px}
+h1{margin:0;font-size:28px;font-weight:600;letter-spacing:-.01em}
+.note{margin:-8px 0 4px;color:var(--muted);max-width:34ch}
+.check{display:flex;gap:10px;align-items:flex-start;color:var(--muted);font-size:13px;line-height:1.4}
+.check input{margin:2px 0 0;width:16px;height:16px;accent-color:var(--accent);flex:none}
+.link{background:none;border:0;padding:0;color:var(--accent);text-decoration:underline;text-underline-offset:2px;font-size:inherit}
+.err{min-height:20px;margin:0;color:var(--danger);font-size:13px;line-height:1.4;user-select:text;max-width:46ch}
+.foot{display:flex;align-items:flex-end;justify-content:space-between}
+.clock{font-size:76px;line-height:1;font-weight:300;letter-spacing:-.03em}
+.date{margin-top:8px;color:var(--muted);font-size:15px}
+.status{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--faint)}.on .dot{background:var(--ok)}
+.toast{position:fixed;z-index:6;top:32px;right:40px;max-width:380px;padding:12px 16px;border-radius:var(--r);background:var(--raised);border:1px solid var(--line);display:none}
+/* terms sheet */
+.sheet{position:fixed;inset:0;z-index:5;display:none;place-items:center;background:rgba(6,8,10,.66)}
+.sheet.on{display:grid}
+.sheet .win{width:min(560px,92vw);max-height:84vh;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:var(--r-lg)}
+.sheet h2{margin:0;padding:20px 24px 0;font-size:18px;font-weight:600}
+.sheet .body{margin:14px 24px;padding:0;overflow:auto;white-space:pre-wrap;line-height:1.6;color:#cfd5db;font-size:14px;user-select:text}
+.staff{background:none;border:0;padding:4px 0;color:var(--faint);font-size:12px}.staff:hover{color:var(--muted)}
+.sheet .act{display:flex;justify-content:flex-end;gap:8px;padding:14px 24px 20px;border-top:1px solid var(--line)}
+</style></head><body>
+<div class="wall" id="wall"></div><div class="scrim"></div>
+<main class="lock">
+  <header><div class="brand" id="cafe"></div><div class="pcname" id="pc"></div></header>
+  <form id="f" autocomplete="off">
+    <h1>Sign in</h1>
+    <p class="note" id="note">Sign in to start your session.</p>
+    <label class="field"><span>Username</span><input class="input" id="u" autocomplete="off" spellcheck="false" autofocus></label>
+    <label class="field"><span>Password</span><input class="input" id="p" type="password" autocomplete="off"></label>
+    <label class="check" id="termsrow" hidden><input type="checkbox" id="acc"><span>I accept the <button type="button" class="link" id="readterms">terms and conditions</button></span></label>
+    <button class="btn primary" id="go" style="height:42px">Sign in</button>
+    <p class="err" id="err" role="alert"></p>
+  </form>
+  <div class="foot"><div><div class="clock num" id="clock"></div><div class="date" id="date"></div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px"><div class="status" id="status"><span class="dot"></span><span id="stext">Connecting…</span></div><button class="staff" id="staffbtn" type="button">Staff sign-in</button></div></div>
+</main>
+<div class="sheet" id="sheet"><div class="win" role="dialog" aria-labelledby="ttitle"><h2 id="ttitle">Terms and conditions</h2><div class="body" id="tbody"></div>
+  <div class="act"><button class="btn" id="tclose">Close</button><button class="btn primary" id="taccept">Accept</button></div></div></div>
+<div class="sheet" id="asheet"><form class="win" id="af" role="dialog" aria-labelledby="atitle" style="width:min(380px,92vw)"><h2 id="atitle">Staff sign-in</h2>
+  <div class="body" style="white-space:normal;display:flex;flex-direction:column;gap:12px"><p class="muted" style="margin:0">Opens a full desktop on this PC with no restrictions. Sign in with your cafe account.</p>
+  <label class="field"><span>Username</span><input class="input" id="au" autocomplete="off" spellcheck="false"></label><label class="field"><span>Password</span><input class="input" id="ap" type="password" autocomplete="off"></label><p class="err" id="aerr" role="alert"></p></div>
+  <div class="act"><button type="button" class="btn" id="aclose">Cancel</button><button class="btn primary" id="ago">Open staff desktop</button></div></form></div>
+<div class="toast" id="toast"></div>
+<script src="shared.js"></script>
+<script>
+let info={};
+const tick=()=>{const d=new Date();$('clock').textContent=d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});$('date').textContent=d.toLocaleDateString([],{weekday:'long',day:'numeric',month:'long'})};
+tick();setInterval(tick,5000);
+function render(s){
+  info=s.info||{};applyWall(info.wallpaper);
+  $('cafe').textContent=info.cafe||'';$('pc').textContent=s.host||'';
+  $('note').textContent=info.message||'Sign in to start your session.';
+  $('status').classList.toggle('on',!!s.connected);$('stext').textContent=s.connected?'Connected':'Not connected';
+  const rv=info.reserved;$('go').disabled=!s.connected;
+  $('f').querySelector('h1').textContent=rv?'Reserved':'Sign in';
+  if(rv)$('note').textContent=rv.note?'This computer is reserved: '+rv.note:'This computer is reserved. Please ask the staff.';
+  const t=info.terms||{};$('termsrow').hidden=!t.enabled;$('ttitle').textContent=t.title||'Terms and conditions';$('tbody').textContent=t.text||'';
+  $('err').textContent=s.error||'';
+}
+cafe.onState(s=>{const wasIn=!!window.__in;window.__in=!!s.session;render(s);$('p').value='';if(!s.session&&wasIn){$('acc').checked=false;$('u').value='';$('u').focus()}});
+cafe.onToast(t=>{const m=$('toast');m.textContent=t;m.style.display='block';clearTimeout(m._t);m._t=setTimeout(()=>m.style.display='none',8000)});
+$('readterms').onclick=()=>{$('sheet').classList.add('on');$('taccept').focus()};
+$('tclose').onclick=()=>$('sheet').classList.remove('on');
+$('taccept').onclick=()=>{$('acc').checked=true;$('sheet').classList.remove('on');$('err').textContent='';($('u').value?$('p'):$('u')).focus()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('sheet').classList.remove('on')});
+$('f').onsubmit=async e=>{e.preventDefault();
+  const t=info.terms||{};
+  if(t.enabled&&!$('acc').checked){$('err').textContent='Accept the terms and conditions to continue.';return}
+  $('go').disabled=true;$('err').textContent='';
+  const r=await cafe.login($('u').value.trim(),$('p').value,$('acc').checked);
+  $('go').disabled=false;
+  if(r&&r.error){$('err').textContent=r.error;$('p').value='';$('p').focus()}else{$('u').value='';$('p').value='';$('acc').checked=false}};
+const closeAdmin=()=>{$('asheet').classList.remove('on');$('ap').value='';$('aerr').textContent=''};
+$('staffbtn').onclick=()=>{$('asheet').classList.add('on');$('au').focus()};
+$('aclose').onclick=closeAdmin;
+$('af').onsubmit=async e=>{e.preventDefault();$('ago').disabled=true;$('aerr').textContent='';
+  const r=await cafe.adminLogin($('au').value.trim(),$('ap').value);$('ago').disabled=false;
+  if(r&&r.error){$('aerr').textContent=r.error;$('ap').value='';$('ap').focus()}else{closeAdmin();$('au').value=''}};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAdmin()});
+document.addEventListener('contextmenu',e=>e.preventDefault());
+</script></body></html>

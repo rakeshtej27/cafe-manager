@@ -1,0 +1,81 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Admin mode</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'">
+<link rel="stylesheet" href="shared.css">
+<style>
+body{overflow:auto;user-select:text}
+.top{display:flex;align-items:center;gap:16px;padding:14px 24px;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:2}
+.top h1{margin:0;font-size:16px;font-weight:600}.top .who{color:var(--muted);flex:1}
+.badge{padding:3px 10px;border-radius:99px;background:rgba(217,164,65,.14);color:var(--warn);font-size:12px;font-weight:600}
+nav{display:flex;gap:4px;padding:12px 24px 0;border-bottom:1px solid var(--line)}
+nav button{background:none;border:0;padding:10px 14px;border-bottom:2px solid transparent;color:var(--muted);font-weight:500}
+nav button.on{color:var(--text);border-bottom-color:var(--accent)}
+main{max-width:980px;margin:0 auto;padding:24px}
+section{display:none}section.on{display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.tool{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:14px 16px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
+.tool:hover{background:var(--raised)}.tool b{font-weight:600}.tool span{color:var(--muted);font-size:12.5px}
+.bar{display:flex;gap:8px;margin-bottom:14px}.bar .input{flex:1;height:38px}
+table{width:100%;border-collapse:collapse}th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}th{color:var(--muted);font-weight:500;font-size:13px}
+.rowbtn{height:30px;padding:0 12px}
+pre{margin:12px 0 0;padding:12px;background:#0d0f11;border:1px solid var(--line);border-radius:var(--r);max-height:340px;overflow:auto;white-space:pre-wrap;word-break:break-word;font:12.5px/1.5 ui-monospace,Consolas,monospace;display:none}
+.note{color:var(--muted);margin:0 0 16px;max-width:70ch}
+.msg{min-height:20px;margin:10px 0 0;color:var(--muted)}.msg.err{color:var(--danger)}
+dl{display:grid;grid-template-columns:180px 1fr;gap:8px 16px;margin:0;padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}dt{color:var(--muted)}dd{margin:0}
+h2{font-size:15px;margin:26px 0 10px;font-weight:600}h2:first-child{margin-top:0}
+.box{padding:14px 16px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);margin-top:12px}
+</style></head><body>
+<div class="top"><h1>Admin mode</h1><span class="badge">Customers cannot sign in</span><span class="who" id="who"></span><button class="btn primary" id="exit">Return to customer mode</button></div>
+<nav id="nav"><button data-t="tools" class="on">System tools</button><button data-t="soft">Software</button><button data-t="cmd">Command</button><button data-t="pc">This PC</button></nav>
+<main>
+<section id="tools" class="on"><p class="note" id="toolnote"></p><div class="grid" id="toolgrid"></div><p class="msg" id="toolmsg"></p></section>
+<section id="soft">
+  <h2>Search and install</h2>
+  <p class="note" id="softnote"></p>
+  <form class="bar" id="sf"><input class="input" id="q" placeholder="Program name, e.g. vlc" autocomplete="off" spellcheck="false"><button class="btn primary">Search</button><button type="button" class="btn" id="upd">Refresh lists</button></form>
+  <table id="res"></table><p class="msg" id="softmsg"></p><pre id="softout"></pre>
+  <h2>Download and install from a link</h2>
+  <p class="note">Paste the direct https:// link to an installer. It is downloaded first and its SHA-256 is shown so you can compare it with the publisher's, then you choose whether to run it.</p>
+  <form class="bar" id="df"><input class="input" id="url" placeholder="https://example.com/setup.exe" autocomplete="off" spellcheck="false"><button class="btn">Download</button></form>
+  <div class="box" id="dl" hidden></div><p class="msg" id="dlmsg"></p>
+</section>
+<section id="cmd">
+  <p class="note" id="cmdnote"></p>
+  <form class="bar" id="cf"><input class="input" id="cmdline" placeholder="Command" autocomplete="off" spellcheck="false"><button class="btn primary">Run as administrator</button></form>
+  <p class="msg" id="cmdmsg"></p><pre id="cmdout"></pre>
+</section>
+<section id="pc">
+  <h2>This computer</h2><dl id="pcinfo"></dl>
+  <h2>Power</h2><div class="bar"><button class="btn" id="rb">Restart</button><button class="btn danger" id="sb">Shut down</button></div>
+</section>
+</main>
+<script src="shared.js"></script>
+<script>
+const win=/Win/i.test(navigator.userAgent);
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===b.dataset.t))});
+const say=(id,t,err)=>{const e=$(id);e.textContent=t||'';e.classList.toggle('err',!!err)};
+const show=(id,t)=>{const e=$(id);e.style.display=t?'block':'none';e.textContent=t||''};
+async function safe(msgId,fn){say(msgId,'');try{return await fn()}catch(e){say(msgId,String(e.message||e).replace(/^Error invoking remote method '[^']+': (Error: )?/,''),true)}}
+(async()=>{
+  const i=await admin.info();
+  $('who').textContent=i.host+' · signed in as '+i.operator;
+  $('toolnote').textContent=i.windows?'These open with administrator rights. Windows asks for the password of an administrator account on this PC (not the cafe password).':'Terminal and file manager open as the normal user, or as root after an administrator password prompt.';
+  $('softnote').textContent=i.windows?'Uses winget. The install runs in an administrator PowerShell window.':'Uses apt. A password prompt for an administrator account appears first.';
+  $('cmdnote').textContent=i.windows?'Runs in an administrator PowerShell window that stays open until you close it.':'Runs as root through a password prompt. Output appears below.';
+  $('pcinfo').innerHTML=[['Name',i.host],['Cafe server',i.server+(i.connected?' (connected)':' (not connected)')],['System',i.os],['Addresses',(i.addresses||[]).join(', ')||'-'],['Uptime',i.uptime],['Client version',i.version]].map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
+  const tools=await admin.tools();
+  $('toolgrid').innerHTML=tools.map(t=>`<button class="tool" data-id="${esc(t.id)}"><b>${esc(t.label)}</b><span>${esc(t.hint)}</span></button>`).join('');
+  $('toolgrid').onclick=e=>{const b=e.target.closest('.tool');if(b)safe('toolmsg',async()=>say('toolmsg',await admin.tool(b.dataset.id)))};
+})();
+$('sf').onsubmit=e=>{e.preventDefault();safe('softmsg',async()=>{say('softmsg','Searching…');show('softout','');const r=await admin.search($('q').value.trim());say('softmsg',r.length?'':'Nothing found.');
+  $('res').innerHTML=r.length?'<tr><th>Name</th><th>Package</th><th>Version</th><th></th></tr>'+r.map(p=>`<tr><td>${esc(p.name)}${p.desc?`<div class="muted">${esc(p.desc)}</div>`:''}</td><td class="muted">${esc(p.id)}</td><td class="muted">${esc(p.version)}</td><td><button class="btn rowbtn" data-id="${esc(p.id)}">Install</button></td></tr>`).join(''):''})};
+$('res').onclick=e=>{const b=e.target.closest('button[data-id]');if(!b)return;b.disabled=true;safe('softmsg',async()=>{say('softmsg','Installing '+b.dataset.id+'…');const r=await admin.install(b.dataset.id);say('softmsg',r.code?'Finished with errors (code '+r.code+').':'Done.',!!r.code);show('softout',r.text)}).finally(()=>b.disabled=false)};
+$('upd').onclick=()=>safe('softmsg',async()=>{say('softmsg','Updating package lists…');const r=await admin.refresh();say('softmsg','Done.');show('softout',r.text)});
+$('df').onsubmit=e=>{e.preventDefault();safe('dlmsg',async()=>{say('dlmsg','Downloading…');$('dl').hidden=true;const r=await admin.download($('url').value.trim());say('dlmsg','');
+  $('dl').hidden=false;$('dl').innerHTML=`<b>${esc(r.name)}</b> · ${(r.size/1048576).toFixed(1)} MB<div class="muted" style="margin:6px 0 12px;word-break:break-all">SHA-256 ${esc(r.sha256)}</div><button class="btn primary" id="runit">Run installer</button>`;
+  $('runit').onclick=()=>safe('dlmsg',async()=>{const x=await admin.runDownloaded(r.token);say('dlmsg',x.text||'');if(x.text&&x.text.length>120)show('softout',x.text)})})};
+$('cf').onsubmit=e=>{e.preventDefault();safe('cmdmsg',async()=>{say('cmdmsg','Running…');show('cmdout','');const r=await admin.run($('cmdline').value);say('cmdmsg',r.code?'Exit code '+r.code:(r.code===0?'Finished.':r.text&&!r.text.includes('\n')?r.text:''),!!r.code);if(r.code!==undefined)show('cmdout',r.text)})};
+$('rb').onclick=()=>confirm('Restart this PC now?')&&admin.power('restart');
+$('sb').onclick=()=>confirm('Shut this PC down now?')&&admin.power('shutdown');
+$('exit').onclick=()=>admin.exit();
+document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,pre,dd'))e.preventDefault()});
+</script></body></html>

@@ -1,0 +1,36 @@
+[Unit]
+Description=Cafe Manager server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=cafe
+Group=cafe
+WorkingDirectory=@DIR@
+EnvironmentFile=/etc/cafe-manager.env
+ExecStart=@NODE@ server/index.js
+Restart=always
+RestartSec=3
+# Isolation: if the server process is ever compromised it can only touch its own data folder.
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ReadWritePaths=/var/lib/cafe
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=true
+RestrictSUIDSGID=true
+LockPersonality=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target

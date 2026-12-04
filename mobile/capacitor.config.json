@@ -1,0 +1,8 @@
+{
+  "appId": "com.cafemanager.console",
+  "appName": "Cafe Manager",
+  "webDir": "www",
+  "server": { "androidScheme": "http", "cleartext": true, "allowNavigation": ["*"] },
+  "ios": { "contentInset": "always" },
+  "android": { "allowMixedContent": true }
+}

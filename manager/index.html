@@ -1,0 +1,725 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#111315"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Cafe"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Cafe Manager</title>
+<style>
+:root{--bg:#0e1116;--panel:#171b23;--panel2:#1e2430;--line:#2a3242;--ink:#e7ebf3;--muted:#8a94a8;--accent:#4da3ff;--free:#2fbf71;--use:#4da3ff;--off:#5b6475;--warn:#f0a030;--bad:#ef5a6f;--staff:#b07cff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,'Segoe UI',Roboto,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+button{cursor:pointer;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 12px}
+button:hover{border-color:var(--accent)}
+button.pri{background:var(--accent);border-color:var(--accent);color:#06121f;font-weight:600}
+button.dng{color:var(--bad)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+#login{max-width:340px;margin:12vh auto;background:var(--panel);padding:26px;border-radius:14px;border:1px solid var(--line)}
+#login h1{margin:0 0 4px;font-size:22px}
+.stack{display:flex;flex-direction:column;gap:10px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.grow{flex:1;min-width:0}
+.muted{color:var(--muted)}
+#app{display:grid;grid-template-columns:200px 1fr;min-height:100vh}
+nav{background:var(--panel);border-right:1px solid var(--line);padding:14px 10px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+nav h2{margin:0 6px 10px;font-size:17px}
+nav button{text-align:left;border:0;background:none;padding:9px 12px}
+nav button[aria-current=true]{background:var(--panel2);color:var(--accent);font-weight:600}
+nav .sp{flex:1}
+main{padding:18px 22px;min-width:0}
+h3{margin:0;font-size:18px}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.lnk{background:none;border:0;padding:0;color:var(--accent,#5b9bd5);text-align:left}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.seg button{border:0;border-radius:0;background:none;padding:6px 12px}.seg button.on{background:var(--hover);color:var(--text)}
+.pcico{flex:none;width:var(--ico,28px);height:var(--ico,28px);color:var(--muted)}.host .nm{align-items:center;gap:8px}.host .nm .t{flex:1;min-width:0;display:flex;align-items:center;gap:8px}
+.cards.sz-s{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;--ico:18px}.sz-s .host{padding:8px;gap:4px;font-size:13px}.sz-s .host .meta{display:none}.sz-s .acts button{padding:3px 7px;font-size:11.5px}
+.cards.sz-m{--ico:28px}
+.cards.sz-l{grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px;--ico:48px}.sz-l .host{padding:18px;gap:9px;font-size:15px}.sz-l .host .nm{font-size:18px}.sz-l .acts button{padding:7px 14px}
+.host{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--off);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.host.free{border-left-color:var(--free)}.host.in-use{border-left-color:var(--use)}.host.staff{border-left-color:var(--staff)}.host.maintenance,.host.admin{border-left-color:var(--warn)}.host.reserved{border-left-color:var(--staff)}
+.host .nm{font-weight:700;font-size:16px;display:flex;justify-content:space-between;gap:8px}
+.chip{font-size:11px;padding:2px 8px;border-radius:99px;background:var(--panel2);text-transform:uppercase;letter-spacing:.05em}
+.chip.free{color:var(--free)}.chip.in-use{color:var(--use)}.chip.offline{color:var(--off)}.chip.maintenance,.chip.admin{color:var(--warn)}.chip.reserved{color:var(--staff)}.chip.staff{color:var(--staff)}
+.host .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}.host .acts button{padding:4px 9px;font-size:12px}
+table{width:100%;border-collapse:collapse;background:var(--panel);border-radius:10px;overflow:hidden}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;background:var(--panel2)}
+.wrapx{overflow-x:auto}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}.tile b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+.pos{display:grid;grid-template-columns:1fr 320px;gap:16px}
+.prods{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.prod{display:flex;flex-direction:column;align-items:stretch;gap:3px;padding:8px;text-align:left}
+.cart{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px;align-self:start}
+#modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;padding:16px;z-index:30}
+#modal.on{display:flex}
+#modal .box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;width:min(460px,100%);max-height:90vh;overflow:auto}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:9px;z-index:40;display:none}
+.pimg{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;background:var(--panel2);display:grid;place-items:center;font-weight:700;font-size:22px;color:var(--muted)}
+.thumb{width:36px;height:36px;border-radius:7px;object-fit:cover;background:var(--panel2);display:block}
+#orders{position:fixed;top:12px;right:12px;z-index:25;display:flex;flex-direction:column;gap:8px;width:min(380px,calc(100vw - 24px))}
+#orders .order{margin:0;box-shadow:0 8px 28px #000a;animation:ring 1.6s ease-in-out infinite}
+@keyframes ring{0%,100%{border-color:var(--accent)}50%{border-color:#fff}}
+@media(prefers-reduced-motion:reduce){#orders .order{animation:none}}
+.snd{background:#3a2c10;border:1px solid var(--warn);color:#ffd99b;border-radius:9px;padding:8px 12px;cursor:pointer}
+.banner{background:#3a2c10;border:1px solid var(--warn);color:#ffd99b;padding:9px 12px;border-radius:9px;margin-bottom:14px}
+.order{background:#10283f;border:1px solid var(--accent);border-radius:9px;padding:8px 12px;margin-bottom:8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+@media(max-width:800px){#app{grid-template-columns:1fr;grid-template-rows:auto 1fr}nav{align-self:start;position:sticky;top:0;z-index:20;height:auto;flex-direction:row;flex-wrap:nowrap;overflow-x:auto;align-items:center;gap:2px;padding:calc(6px + env(safe-area-inset-top)) 8px 6px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+ nav::-webkit-scrollbar{display:none}nav>*{flex:none;white-space:nowrap}nav h2{width:auto;font-size:15px;margin:0 8px 0 4px}nav button,nav a{padding:9px 12px;font-size:14px}nav .muted{display:none}
+ main{padding:12px 12px calc(12px + env(safe-area-inset-bottom))}.pos{grid-template-columns:1fr}.wrapx{overflow-x:auto}table{font-size:14px}.cards{grid-template-columns:1fr 1fr!important}button,input,select{min-height:40px}}
+@media(max-width:480px){.cards{grid-template-columns:1fr!important}}
+</style></head>
+<body>
+<div id="login"><form class="stack" id="lf"><h1>Cafe Manager</h1><span class="muted">Operator sign in</span>
+<label for="lu">Username</label><input id="lu" autocomplete="username" value="admin"><label for="lp">Password</label><input id="lp" type="password" autocomplete="current-password">
+<button class="pri">Sign in</button><div id="lerr" style="color:var(--bad)"></div></form></div>
+<div id="app" hidden><nav id="nav"></nav><main id="main"></main></div>
+<div id="orders" aria-live="assertive"></div>
+<div id="modal"><div class="box" id="mbox"></div></div><div id="toast" role="status"></div>
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let token=sessionStorage.getItem('tok'),me=null,cfg={currency:'$'},shift=null,st={hosts:[],orders:[]},tab='hosts',sock=null;
+let posHost='';let lookups={groups:[],hgroups:[],packages:[],products:[],pgroups:[]},cart=[],posUser='',posQ='',userQ='';
+const cur=n=>(cfg.currency||'$')+(+n||0).toFixed(2);
+const dur=s=>{s=Math.max(0,Math.floor(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h}h ${String(m).padStart(2,'0')}m`:`${m}m ${String(s%60).padStart(2,'0')}s`};
+const when=t=>t?new Date(t*1000).toLocaleString([], {dateStyle:'short',timeStyle:'short'}):'';
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)}
+async function api(method,path,body){
+ const r=await fetch('/api'+path,{method,headers:{'content-type':'application/json',authorization:'Bearer '+token},body:body?JSON.stringify(body):undefined});
+ const j=await r.json().catch(()=>({}));
+ if(r.status===401&&token){logout();throw new Error('Session expired')}
+ if(!r.ok)throw new Error(j.error||'Request failed');return j}
+const act=async(fn,ok)=>{try{const r=await fn();if(ok)toast(ok);return r}catch(e){toast(e.message)}};
+
+/* modal form helper: fields [{k,label,type,value,options:[[v,l]],step}] */
+let mImg={};
+function shrink(file,size=360){return new Promise((res,rej)=>{const r=new FileReader();r.onerror=()=>rej(new Error('Could not read the picture'));r.onload=()=>{const im=new Image();im.onerror=()=>rej(new Error('That file is not a picture'));
+ im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=size;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,size,size);   // white behind transparent PNGs (JPEG has no transparency)
+  const k=Math.max(size/im.width,size/im.height),w=im.width*k,h=im.height*k;x.imageSmoothingQuality='high';x.drawImage(im,(size-w)/2,(size-h)/2,w,h);   // centre-crop to a square
+  let q=.88,d=c.toDataURL('image/jpeg',q);while(d.length>280000&&q>.4){q-=.08;d=c.toDataURL('image/jpeg',q)}res(d)};im.src=r.result};r.readAsDataURL(file)})}
+function modal(title,fields,onSubmit,{submit='Save',extra=''}={}){
+ mImg={};
+ $('#mbox').innerHTML=`<form class="stack"><h3>${esc(title)}</h3>${extra}${fields.map(f=>`<div><label for="f_${f.k}">${esc(f.label)}</label>${
+  f.type==='select'?`<select id="f_${f.k}">${f.options.map(([v,l])=>`<option value="${esc(v)}" ${String(v)===String(f.value??'')?'selected':''}>${esc(l)}</option>`).join('')}</select>`
+  :f.type==='checkbox'?`<input type="checkbox" id="f_${f.k}" style="width:auto" ${f.value?'checked':''}>`
+  :f.type==='image'?`<div class="row"><img id="pv_${f.k}" class="thumb" style="width:64px;height:64px" ${f.value?`src="${f.value}"`:''} alt=""><input id="f_${f.k}" type="file" accept="image/png,image/jpeg,image/webp" style="flex:1"><button type="button" data-rmimg="${f.k}">Remove</button></div>`
+  :f.type==='textarea'?`<textarea id="f_${f.k}">${esc(f.value||'')}</textarea>`
+  :`<input id="f_${f.k}" type="${f.type||'text'}" ${f.step?`step="${f.step}"`:''} value="${esc(f.value??'')}" ${f.type==='password'?'autocomplete="new-password"':''}>`}</div>`).join('')}
+ <div class="row"><button class="pri">${submit}</button><button type="button" data-close>Cancel</button></div><div id="merr" style="color:var(--bad)"></div></form>`;
+ $('#modal').classList.add('on');const first=$('#mbox input,#mbox select');first&&first.focus();
+ $('#mbox form').onsubmit=async e=>{e.preventDefault();const v={};
+  for(const f of fields){const el=$('#f_'+f.k);v[f.k]=f.type==='checkbox'?el.checked:f.type==='image'?mImg[f.k]:el.value}
+  try{await onSubmit(v);closeModal()}catch(er){$('#merr').textContent=er.message}};
+}
+const closeModal=()=>{$('#modal').classList.remove('on');$('#mbox').style.width='';if(window.__onClose){const f=window.__onClose;window.__onClose=null;try{f()}catch(e){}}};
+$('#modal').addEventListener('change',async e=>{const f=e.target;if(f.type!=='file'||!f.id.startsWith('f_'))return;const k=f.id.slice(2);
+ try{mImg[k]=await shrink(f.files[0]);$('#pv_'+k).src=mImg[k]}catch(er){$('#merr').textContent=er.message}});
+$('#modal').addEventListener('click',e=>{const rm=e.target.closest('[data-rmimg]');if(rm){mImg[rm.dataset.rmimg]='';const pv=$('#pv_'+rm.dataset.rmimg);pv.removeAttribute('src');const fi=$('#f_'+rm.dataset.rmimg);if(fi)fi.value=''}
+ if(e.target.id==='modal'||e.target.hasAttribute('data-close'))closeModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+
+/* ---------- auth ---------- */
+$('#lf').onsubmit=async e=>{e.preventDefault();
+ try{const r=await fetch('/api/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({username:$('#lu').value,password:$('#lp').value})});
+  const j=await r.json();if(!r.ok)throw new Error(j.error);token=j.token;sessionStorage.setItem('tok',token);boot()}catch(er){$('#lerr').textContent=er.message}};
+function logout(){token=null;sessionStorage.removeItem('tok');sock&&sock.close();location.reload()}
+async function refreshMe(){const r=await api('get','/me');me=r.operator;me.perms=r.perms||{};shift=r.shift;cfg=r.settings}
+async function boot(){
+ try{await refreshMe()}catch(e){return}
+ $('#login').hidden=true;$('#app').hidden=false;
+ sock=io('/manager',{auth:{token}});
+ sock.on('state',s=>{st=s;renderOrders();if(tab==='hosts')renderHosts();if(tab==='pos')renderPosBadge()});
+ sock.on('order',()=>{audio();});
+ sock.on('connect_error',()=>toast('Live connection lost, retrying…'));
+ await loadLookups();draw()}
+async function loadLookups(){
+ const g=p=>api('get',p);
+ [lookups.groups,lookups.hgroups,lookups.packages,lookups.products,lookups.pgroups]=await Promise.all([g('/user-groups'),g('/host-groups'),g('/packages'),g('/products'),g('/product-groups')])}
+
+/* ---------- shell ---------- */
+const TABS=[['hosts','Computers'],['users','Users'],['pos','Sales'],['register','Register'],['bills','Bills'],['reports','Reports','a'],['admin','Setup','a']];
+function draw(){
+ $('#nav').innerHTML=`<h2>${esc(cfg.cafe_name||'Cafe')}</h2>`+TABS.filter(t=>!t[2]||me.role==='admin').map(t=>`<button data-tab="${t[0]}" aria-current="${tab===t[0]}">${t[1]}</button>`).join('')
+  +`<div class="sp"></div><button id="snd">${muted?'Sound off':'Sound on'}</button><div class="muted" style="padding:0 12px">${esc(me.username)} (${me.role})<br>${shift?'Shift open':'No shift'}</div><button id="pw">Change password</button><button id="lo">Sign out</button>`;
+ ({hosts:renderHosts,users:renderUsers,pos:renderPos,register:renderRegister,bills:renderBills,reports:renderReports,admin:renderAdmin})[tab]()}
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.tab){tab=b.dataset.tab;draw()}
+ else if(b.id==='lo')logout();
+ else if(b.id==='snd'){muted=!muted;try{localStorage.setItem('mute',muted?'1':'0')}catch(e){}b.textContent=muted?'Sound off':'Sound on';if(!muted){audio();chime()}}
+ else if(b.id==='pw')modal('Change password',[{k:'current',label:'Current password',type:'password'},{k:'next',label:'New password',type:'password'}],v=>api('post','/password',v).then(()=>toast('Password changed')))});
+const shiftBanner=()=>shift?'':'<div class="banner">No open shift. Open one in <b>Register</b> before taking money or selling.</div>';
+const main=$('#main');
+
+/* ---------- order alarm: rings until every pending order is accepted or declined ---------- */
+let ac=null,alarmT=null,muted=false;try{muted=localStorage.getItem('mute')==='1'}catch(e){}
+function audio(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume().catch(()=>{});return ac}
+function chime(){const a=audio();if(!a||a.state!=='running')return false;const t=a.currentTime;
+ [[880,0],[1175,.2],[880,.4],[1175,.6]].forEach(([f,d])=>{const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=f;
+  g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.35,t+d+.02);g.gain.exponentialRampToValueAtTime(.001,t+d+.17);
+  o.connect(g);g.connect(a.destination);o.start(t+d);o.stop(t+d+.19)});return true}
+function setAlarm(on){
+ if(on&&!alarmT){if(!muted)chime();alarmT=setInterval(()=>{if(!muted)chime()},1800)}
+ else if(!on&&alarmT){clearInterval(alarmT);alarmT=null}
+ window.__alarm=!!alarmT;document.title=on?`● ${st.orders.length} new order${st.orders.length>1?'s':''}`:'Cafe Manager'}
+['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,()=>audio(),{passive:true}));
+function renderOrders(){
+ const box=$('#orders');if(!box)return;const os=st.orders||[];setAlarm(os.length>0);
+ const silent=os.length&&!muted&&(!ac||ac.state!=='running');
+ box.innerHTML=(silent?'<div class="snd" data-snd>Click here to enable the order sound</div>':'')
+  +os.map(o=>`<div class="order"><div class="grow"><b>New order · ${esc((st.hosts.find(h=>h.id===o.hostId)||{}).name||'PC')}</b><div>${o.lines.map(l=>`${l.qty}× ${esc(l.name)}`).join(', ')}</div><b>${cur(o.total)}</b></div><button class="pri" data-oa="acc" data-id="${o.id}">Accept</button><button data-oa="rej" data-id="${o.id}">Decline</button></div>`).join('')}
+$('#orders').addEventListener('click',async e=>{
+ if(e.target.closest('[data-snd]')){audio();return renderOrders()}
+ const b=e.target.closest('[data-oa]');if(!b)return;b.disabled=true;
+ const r=await act(()=>api('post',`/orders/${b.dataset.id}/${b.dataset.oa==='acc'?'accept':'reject'}`,{}),b.dataset.oa==='acc'?'Order accepted':'Order declined');
+ if(!r)b.disabled=false});
+
+/* ---------- computers ---------- */
+let tickT=null;
+function renderHosts(){
+ const free=st.hosts.filter(h=>h.status==='free').length,rsv=st.hosts.filter(h=>h.status==='reserved').length,use=st.hosts.filter(h=>h.status==='in-use').length,off=st.hosts.filter(h=>h.status==='offline').length;
+ main.innerHTML=`${shiftBanner()}<div class="bar"><h3>Computers</h3><span class="muted">${use} in use · ${free} available${rsv?` · ${rsv} reserved`:''} · ${off} offline</span><span class="grow"></span>
+ <button data-a="wakeall">Wake all</button><button data-a="msgall">Message all</button><button data-a="lockall">Lock idle</button></div>
+
+ <div class="cards">${st.hosts.map(h=>{const s=h.session;
+  return`<div class="host ${h.status}"><div class="nm"><span class="t"><svg class="pcico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>${esc(h.name)}</span><span class="chip ${h.status}">${h.status==='free'?'available':h.status.replace('-',' ')}</span></div>
+  <span class="muted meta">${esc(h.group||'No group')} · ${cur(h.rate)}/h</span>
+  ${h.ip||h.subnet?`<span class="muted meta" title="Address the server sees, and the network (VLAN) the PC reports">${h.ip?esc(h.ip):''}${h.local_ip&&h.local_ip!==h.ip?' (PC: '+esc(h.local_ip)+')':''}${h.subnet?' · '+esc(netLabel(h.subnet)):''}</span>`:''}
+  ${h.admin?`<span class="muted">Staff mode: ${esc(h.admin)} is working on this PC</span>`:''}
+  ${s?`<div><b>${esc(s.name)}</b><div class="muted">${s.free?'Staff session (free)':`<span data-el="${s.started}" data-base="${s.elapsed}">${dur(s.elapsed)}</span> · ${cur(s.cost)} · balance ${cur(s.balance)}${s.seconds>0?' · bank '+dur(s.seconds):''}`}</div></div>`:'<div class="muted">&nbsp;</div>'}
+  ${h.status==='reserved'?`<span class="muted">Reserved${h.reserved_note?': '+esc(h.reserved_note):''}</span>`:''}
+  <div class="acts">${h.status==='free'?`<button data-a="start" data-id="${h.id}">Start for user</button><button data-a="unlock" data-id="${h.id}">Unlock (staff)</button><button data-a="reserve" data-id="${h.id}">Reserve</button>`:''}
+  ${h.status==='reserved'?`<button data-a="unlock" data-id="${h.id}">Unlock (staff)</button><button data-a="unreserve" data-id="${h.id}">Cancel reservation</button>`:''}
+  ${h.status==='in-use'?`<button data-a="bal" data-id="${h.id}">Balance</button>`:''}${h.status==='in-use'||h.status==='staff'?`<button data-a="bill" data-id="${h.id}">Bill</button><button data-a="logoutu" data-id="${h.id}">Log out</button><button data-a="transfer" data-id="${h.id}">Move</button>`:''}
+  ${!h.online?`<button data-a="wake" data-id="${h.id}">Wake</button>`:''}
+  ${h.online&&h.status!=='admin'?`<button data-a="lock" data-id="${h.id}">Lock</button>`:''}${h.online?`<button data-a="watch" data-id="${h.id}">Watch</button>${me.perms.files?`<button data-a="files" data-id="${h.id}">Files</button>`:''}<button data-a="msg" data-id="${h.id}">Message</button><button data-a="restart" data-id="${h.id}">Restart</button><button class="dng" data-a="shutdown" data-id="${h.id}">Shut down</button>`:''}
+  ${me.role==='admin'?`<button data-a="maint" data-id="${h.id}">${h.maintenance?'End maintenance':'Maintenance'}</button>`:''}</div></div>`}).join('')||'<p class="muted">No computers yet. Start the client on a PC and it appears here.</p>'}</div>`}
+main.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const id=+b.dataset.id,a=b.dataset.a,h=st.hosts.find(x=>x.id===id);
+ const cmd=(type,text,ok)=>act(()=>api('post',`/hosts/${id}/command`,{type,text}),ok);
+ switch(a){
+  case'unlock':cmd('unlock',null,'Unlocked');break;
+  case'logoutu':cmd('logout',null,'Logged out');break;
+  case'lock':if(h.status==='in-use'&&!confirm('Lock '+h.name+'? This ends '+h.session.name+"'s session."))break;cmd('lock',null,'Locked');break;
+  case'reserve':modal('Reserve '+h.name,[{k:'note',label:'Reserved for (optional)'}],v=>api('post',`/hosts/${id}/reserve`,{reserved:true,note:v.note}).then(()=>toast('Reserved')),{submit:'Reserve'});break;
+  case'unreserve':act(()=>api('post',`/hosts/${id}/reserve`,{reserved:false}),'Reservation cancelled');break;
+  case'restart':cmd('restart',null,'Restart sent');break;
+  case'shutdown':cmd('shutdown',null,'Shutdown sent');break;
+  case'maint':act(()=>api('put','/hosts/'+id,{maintenance:!h.maintenance}));break;
+  case'msg':modal('Message to '+h.name,[{k:'text',label:'Message',type:'textarea'}],v=>api('post',`/hosts/${id}/command`,{type:'message',text:v.text}).then(()=>toast('Sent')),{submit:'Send'});break;
+  case'wake':act(async()=>{const r=await api('post',`/hosts/${id}/wake`);toast(r.note||'Wake packet sent')});break;
+  case'wakeall':act(async()=>{const r=await api('post','/hosts/wake-all');toast(`Wake packet sent to ${r.count} PC(s)`)});break;
+  case'msgall':modal('Message all computers',[{k:'text',label:'Message',type:'textarea'}],v=>api('post','/hosts/command-all',{type:'message',text:v.text}).then(r=>toast(`Sent to ${r.count}`)),{submit:'Send'});break;
+  case'lockall':act(()=>api('post','/hosts/command-all',{type:'lock'}),'Idle computers locked');break;
+  case'start':{const us=await api('get','/users');modal('Start session on '+h.name,[{k:'userId',label:'User',type:'select',options:us.filter(u=>!u.online&&!u.disabled).map(u=>[u.id,`${u.username} — ${cur(u.balance)}${u.seconds?' + '+dur(u.seconds):''}`])}],v=>api('post',`/hosts/${id}/start`,{userId:+v.userId}),{submit:'Start'});break}
+  case'transfer':modal('Move session from '+h.name,[{k:'to',label:'To computer',type:'select',options:st.hosts.filter(x=>x.status==='free').map(x=>[x.id,x.name])}],v=>api('post',`/hosts/${id}/transfer`,{toHostId:+v.to}),{submit:'Move'});break;
+ }});
+setInterval(()=>{document.querySelectorAll('[data-el]').forEach(el=>{el.dataset.n=(+el.dataset.n||0)+1;el.textContent=dur(+el.dataset.base+ +el.dataset.n)})},1000);
+
+/* ---------- users ---------- */
+async function renderUsers(){
+ const us=await api('get','/users?q='+encodeURIComponent(userQ));
+ main.innerHTML=`${shiftBanner()}<div class="bar"><h3>Users</h3><input id="uq" placeholder="Search name, username, phone" value="${esc(userQ)}" style="max-width:260px"><span class="grow"></span><button data-u="quick" class="pri">Walk-in ticket</button><button data-u="new">New user</button></div>
+ <div class="wrapx"><table><tr><th>User</th><th>Group</th><th class="num">Balance</th><th class="num">Time bank</th><th>Last login</th><th></th></tr>
+ ${us.map(u=>`<tr style="${u.disabled?'opacity:.5':''}"><td><b>${esc(u.username)}</b>${u.online?' <span class="chip in-use">online</span>':''}<div class="muted">${esc(u.name||'')} ${esc(u.phone||'')}</div></td><td>${esc(u.group_name||'')}</td><td class="num">${cur(u.balance)}</td><td class="num">${u.seconds?dur(u.seconds):'—'}</td><td class="muted">${when(u.last_login)}</td>
+ <td><div class="row"><button data-u="dep" data-id="${u.id}">Deposit</button><button data-u="pkg" data-id="${u.id}">Package</button><button data-u="bal" data-id="${u.id}">Balance</button><button data-u="edit" data-id="${u.id}">Edit</button><button data-u="hist" data-id="${u.id}">History</button></div></td></tr>`).join('')||'<tr><td colspan="6" class="muted">No users found.</td></tr>'}</table></div>`;
+ main._users=us;
+ const q=$('#uq');q.oninput=()=>{userQ=q.value;clearTimeout(renderUsers.t);renderUsers.t=setTimeout(async()=>{renderUsers().then(()=>{const n=$('#uq');n.focus();n.setSelectionRange(99,99)})},250)}}
+const gOpts=()=>[['','(none)'],...lookups.groups.map(g=>[g.id,`${g.name}${g.discount_pct?` (-${g.discount_pct}%)`:''}`])];
+main.addEventListener('click',async e=>{const b=e.target.closest('[data-u]');if(!b)return;const id=+b.dataset.id,a=b.dataset.u,u=(main._users||[]).find(x=>x.id===id),R=()=>renderUsers();
+ if(a==='new')modal('New user',[{k:'username',label:'Username'},{k:'password',label:'Password',type:'password'},{k:'name',label:'Full name'},{k:'phone',label:'Phone'},{k:'group_id',label:'Group',type:'select',options:gOpts()}],v=>api('post','/users',v).then(R),{submit:'Create'});
+ if(a==='quick')modal('Walk-in ticket',[{k:'amount',label:'Amount paid in cash',type:'number',step:'0.01'}],async v=>{const r=await api('post','/users/quick',{amount:v.amount});alert(`Ticket created\n\nUsername: ${r.username}\nPassword: ${r.password}\nBalance: ${cur(r.balance)}`);R()},{submit:'Create ticket'});
+ if(a==='dep')modal(`Deposit for ${u.username}`,[{k:'amount',label:'Amount',type:'number',step:'0.01'},{k:'method',label:'Paid by',type:'select',options:[['cash','Cash'],['card','Card']]}],v=>api('post',`/users/${id}/deposit`,v).then(R));
+ if(a==='pkg')modal(`Time package for ${u.username}`,[{k:'packageId',label:'Package',type:'select',options:lookups.packages.filter(p=>p.enabled).map(p=>[p.id,`${p.name} — ${cur(p.price)}`])},{k:'payWith',label:'Pay with',type:'select',options:[['balance','Balance'],['cash','Cash at counter']]}],v=>api('post',`/users/${id}/package`,v).then(R),{submit:'Sell'});
+ if(a==='bal')return balanceModal(id,R);
+ if(a==='time')modal(`Adjust time for ${u.username}`,[{k:'minutes',label:'Minutes (negative removes)',type:'number'},{k:'note',label:'Reason'}],v=>api('post',`/users/${id}/time`,v).then(R));
+ if(a==='edit')modal(`Edit ${u.username}`,[{k:'name',label:'Full name',value:u.name},{k:'phone',label:'Phone',value:u.phone},{k:'group_id',label:'Group',type:'select',options:gOpts(),value:u.group_id},{k:'password',label:'New password (optional)',type:'password'},{k:'disabled',label:'Disabled',type:'checkbox',value:u.disabled},{k:'note',label:'Note',type:'textarea',value:u.note}],v=>{if(!v.password)delete v.password;return api('put','/users/'+id,v).then(R)});
+ if(a==='hist'){const h=await api('get',`/users/${id}/history`);$('#mbox').innerHTML=`<h3>${esc(u.username)} history</h3><div class="wrapx"><table><tr><th>When</th><th>Type</th><th class="num">Amount</th><th>Note</th></tr>${h.transactions.map(t=>`<tr><td>${when(t.ts)}</td><td>${esc(t.type)}</td><td class="num">${cur(t.amount)}${t.seconds?` ${t.seconds>0?'+':''}${Math.round(t.seconds/60)}m`:''}</td><td class="muted">${esc(t.note||'')}</td></tr>`).join('')}</table></div><div class="row" style="margin-top:10px"><button data-close>Close</button></div>`;$('#modal').classList.add('on')}
+});
+
+/* ---------- sales (POS) ---------- */
+async function renderPos(){
+ lookups.products=await api('get','/products');const us=await api('get','/users');main._us=us;
+ const groups=lookups.pgroups,total=cart.reduce((a,c)=>a+c.p.price*c.q,0);
+ main.innerHTML=`${shiftBanner()}<div class="bar"><h3>Sales</h3><input id="pq" placeholder="Search products or scan barcode" value="${esc(posQ)}" style="max-width:300px"></div>
+ <div class="pos"><div class="stack">${groups.map(g=>{const ps=lookups.products.filter(p=>p.group_id===g.id&&p.enabled&&(!posQ||(p.name+(p.barcode||'')).toLowerCase().includes(posQ.toLowerCase())));
+  return ps.length?`<div><div class="muted" style="margin-bottom:6px">${esc(g.name)}</div><div class="prods">${ps.map(p=>`<button class="prod" data-p="${p.id}" ${p.track_stock&&p.stock<=0?'disabled':''}>${p.image?`<img class="pimg" alt="" src="${p.image}">`:`<span class="pimg">${esc(p.name.charAt(0).toUpperCase())}</span>`}<b>${esc(p.name)}</b><span>${cur(p.price)}</span><span class="muted">${p.track_stock?p.stock+' left':''}</span></button>`).join('')}</div></div>`:''}).join('')}</div>
+ <div class="cart"><h3>Cart</h3>${cart.map(c=>`<div class="row"><span class="grow">${esc(c.p.name)}</span><button data-q="-1" data-id="${c.p.id}">−</button><b>${c.q}</b><button data-q="1" data-id="${c.p.id}">+</button><span class="num" style="min-width:56px">${cur(c.p.price*c.q)}</span></div>`).join('')||'<span class="muted">Tap products to add.</span>'}
+ <div class="row"><b class="grow">Total</b><b>${cur(total)}</b></div>
+ <label for="pu">Customer (optional)</label><select id="pu"><option value="">Walk-in</option>${us.map(u=>`<option value="${u.id}" ${String(u.id)===String(posUser)?'selected':''}>${esc(u.username)} — ${cur(u.balance)}</option>`).join('')}</select>
+ <label for="ph">Computer (optional, shows on its bill)</label><select id="ph"><option value="">None</option>${st.hosts.map(h=>`<option value="${h.id}" ${String(h.id)===String(posHost)?'selected':''}>${esc(h.name)}</option>`).join('')}</select>
+ <label for="pm">Payment</label><select id="pm"><option value="cash">Cash</option><option value="card">Card</option><option value="balance">Charge to balance</option></select>
+ <button class="pri" data-pay ${cart.length?'':'disabled'}>Charge ${cur(total)}</button><button data-clear>Clear</button></div></div>
+ <h3 style="margin:22px 0 10px">Recent invoices</h3><div class="wrapx" id="inv"></div>`;
+ const q=$('#pq');q.oninput=()=>{posQ=q.value;renderPos().then(()=>{const n=$('#pq');n.focus();n.setSelectionRange(99,99)})};
+ $('#pu').onchange=e=>posUser=e.target.value;$('#ph').onchange=e=>posHost=e.target.value;
+ const inv=await api('get','/invoices');$('#inv').innerHTML=`<table><tr><th>#</th><th>When</th><th>Items</th><th>Customer</th><th>Paid</th><th class="num">Total</th><th></th></tr>${inv.map(i=>`<tr style="${i.status!=='paid'?'opacity:.5':''}"><td>${i.id}</td><td>${when(i.created)}</td><td>${i.lines.map(l=>`${l.qty}× ${esc(l.name)}`).join(', ')}</td><td>${esc(i.username||'Walk-in')}</td><td>${i.method}${i.status!=='paid'?' (refunded)':''}</td><td class="num">${cur(i.total)}</td><td>${me.role==='admin'&&i.status==='paid'?`<button data-refund="${i.id}">Refund</button>`:''}</td></tr>`).join('')}</table>`}
+function renderPosBadge(){}
+main.addEventListener('click',async e=>{
+ const p=e.target.closest('[data-p]');if(p){const pr=lookups.products.find(x=>x.id===+p.dataset.p),c=cart.find(x=>x.p.id===pr.id);c?c.q++:cart.push({p:pr,q:1});return renderPos()}
+ const q=e.target.closest('[data-q]');if(q){const c=cart.find(x=>x.p.id===+q.dataset.id);c.q+=+q.dataset.q;if(c.q<=0)cart=cart.filter(x=>x!==c);return renderPos()}
+ if(e.target.closest('[data-clear]')){cart=[];return renderPos()}
+ const rf=e.target.closest('[data-refund]');if(rf){await act(()=>api('post',`/invoices/${rf.dataset.refund}/refund`),'Refunded');return renderPos()}
+ if(e.target.closest('[data-pay]')){const r=await act(()=>api('post','/sales',{userId:+$('#pu').value||null,hostId:+$('#ph').value||null,method:$('#pm').value,items:cart.map(c=>({productId:c.p.id,qty:c.q}))}));if(r){toast(`Sale #${r.id} · ${cur(r.total)}`);cart=[];renderPos()}}});
+
+/* ---------- register ---------- */
+async function renderRegister(){
+ const r=await api('get','/shift');shift=r.shift;const s=r.summary;
+ main.innerHTML=`<div class="bar"><h3>Register</h3></div>${shift?`<div class="tiles"><div class="tile">Opened<b style="font-size:16px">${when(shift.opened)}</b></div><div class="tile">Opening cash<b>${cur(shift.open_cash)}</b></div><div class="tile">Cash deposits<b>${cur(s.depositsCash)}</b></div><div class="tile">Cash sales<b>${cur(s.cashSales)}</b></div><div class="tile">Card sales<b>${cur(s.cardSales)}</b></div><div class="tile">Pay-ins / outs<b>${cur(s.moves)}</b></div><div class="tile">Expected in drawer<b>${cur(s.expected)}</b></div></div>
+ <div class="row"><button data-r="cash">Cash in / pay-out</button><button class="dng" data-r="close">Close shift</button></div>`
+ :`<p class="muted">No shift is open for ${esc(me.username)}.</p><button class="pri" data-r="open">Open shift</button>`}
+ ${me.role==='admin'?'<h3 style="margin:22px 0 10px">Shift history</h3><div class="wrapx" id="sh"></div>':''}`;
+ if(me.role==='admin'){const sh=await api('get','/shifts');$('#sh').innerHTML=`<table><tr><th>Operator</th><th>Opened</th><th>Closed</th><th class="num">Expected</th><th class="num">Counted</th><th class="num">Difference</th></tr>${sh.map(x=>`<tr><td>${esc(x.operator)}</td><td>${when(x.opened)}</td><td>${x.closed?when(x.closed):'open'}</td><td class="num">${cur(x.closed?x.expected_cash:x.summary.expected)}</td><td class="num">${x.closed?cur(x.close_cash):''}</td><td class="num" style="color:${x.closed&&Math.abs(x.close_cash-x.expected_cash)>0.005?'var(--bad)':'inherit'}">${x.closed?cur(x.close_cash-x.expected_cash):''}</td></tr>`).join('')}</table>`}}
+main.addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;const a=b.dataset.r;const R=async()=>{await refreshMe();draw()};
+ if(a==='open')modal('Open shift',[{k:'openCash',label:'Cash in drawer',type:'number',step:'0.01',value:0}],v=>api('post','/shift/open',v).then(R),{submit:'Open'});
+ if(a==='cash')modal('Cash movement',[{k:'amount',label:'Amount (negative = pay-out)',type:'number',step:'0.01'},{k:'note',label:'Reason'}],v=>api('post','/shift/cash',v).then(R));
+ if(a==='close')modal('Close shift',[{k:'closeCash',label:'Counted cash in drawer',type:'number',step:'0.01'},{k:'note',label:'Note'}],async v=>{const r=await api('post','/shift/close',v);toast(`Expected ${cur(r.expected)}, counted ${cur(r.counted)}, difference ${cur(r.difference)}`);await R()},{submit:'Close shift'})});
+
+/* ---------- reports ---------- */
+let range=7;
+async function renderReports(){
+ const to=Math.floor(Date.now()/1000)+1,d0=new Date();d0.setHours(0,0,0,0);const from=range===1?Math.floor(d0/1000):to-range*86400;
+ const r=await api('get',`/reports?from=${from}&to=${to}`);
+ const tbl=(h,rows)=>`<div class="wrapx"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.map(c=>`<tr>${c.map((v,i)=>`<td class="${i?'num':''}">${v}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${h.length}" class="muted">No data</td></tr>`}</table></div>`;
+ main.innerHTML=`<div class="bar"><h3>Reports</h3><select id="rg" style="width:auto">${[[1,'Today'],[7,'Last 7 days'],[30,'Last 30 days'],[365,'Last year']].map(([v,l])=>`<option value="${v}" ${v===range?'selected':''}>${l}</option>`).join('')}</select></div>
+ <div class="tiles"><div class="tile">Cash + card in<b>${cur(r.cashIn)}</b></div><div class="tile">Usage billed<b>${cur(r.usage)}</b></div><div class="tile">Product sales<b>${cur(r.productSales)}</b></div><div class="tile">Product profit<b>${cur(r.productProfit)}</b></div><div class="tile">Sessions<b>${r.sessions}</b></div><div class="tile">Hours used<b>${r.hoursUsed}</b></div></div>
+ <div class="stack"><h3>Usage by day</h3>${tbl(['Day','Sessions','Hours','Usage'],r.byDay.map(d=>[d.day,d.sessions,d.hours,cur(d.usage)]))}
+ <h3>Product sales by day</h3>${tbl(['Day','Sales'],r.salesByDay.map(d=>[d.day,cur(d.total)]))}
+ <h3>Top products</h3>${tbl(['Product','Qty','Revenue','Profit'],r.topProducts.map(p=>[esc(p.name),p.qty,cur(p.revenue),cur(p.profit)]))}
+ <h3>By computer</h3>${tbl(['Computer','Sessions','Hours','Usage'],r.byHost.map(p=>[esc(p.name),p.sessions,p.hours,cur(p.usage)]))}
+ <h3>Top users</h3>${tbl(['User','Hours','Usage'],r.topUsers.map(p=>[esc(p.username),p.hours,cur(p.usage)]))}</div>`;
+ $('#rg').onchange=e=>{range=+e.target.value;renderReports()}}
+
+/* ---------- setup (generic editors) ---------- */
+const SETUP={
+ 'Computers':{path:'/hosts',cols:[['name','Name'],['group','Group']],form:h=>[{k:'name',label:'Name',value:h&&h.name},{k:'host_group_id',label:'Group',type:'select',options:lookups.hgroups.map(g=>[g.id,g.name]),value:h&&h.group_id}],noPut:false,idKey:'id'},
+ 'Computer groups':{path:'/host-groups',cols:[['name','Name'],['rate_per_hour','Rate / hour','$'],['min_charge_seconds','Min charge (s)']],form:g=>[{k:'name',label:'Name',value:g&&g.name},{k:'rate_per_hour',label:'Rate per hour',type:'number',step:'0.01',value:g&&g.rate_per_hour},{k:'min_charge_seconds',label:'Minimum charge (seconds)',type:'number',value:g?g.min_charge_seconds:0}]},
+ 'User groups':{path:'/user-groups',cols:[['name','Name'],['discount_pct','Discount %'],['allow_negative','Debt allowed']],form:g=>[{k:'name',label:'Name',value:g&&g.name},{k:'discount_pct',label:'Usage discount %',type:'number',step:'0.1',value:g?g.discount_pct:0},{k:'allow_negative',label:'Allow negative balance',type:'checkbox',value:g&&g.allow_negative}]},
+ 'Time packages':{path:'/packages',cols:[['name','Name'],['minutes','Minutes'],['price','Price','$'],['enabled','Enabled']],form:p=>[{k:'name',label:'Name',value:p&&p.name},{k:'minutes',label:'Minutes',type:'number',value:p&&p.minutes},{k:'price',label:'Price',type:'number',step:'0.01',value:p&&p.price},{k:'enabled',label:'Enabled',type:'checkbox',value:p?p.enabled:1}]},
+ 'Product groups':{path:'/product-groups',cols:[['name','Name']],form:g=>[{k:'name',label:'Name',value:g&&g.name}]},
+ 'Products':{path:'/products',cols:[['image','Picture','img'],['name','Name'],['price','Price','$'],['cost','Cost','$'],['stock','Stock'],['enabled','Enabled']],form:p=>[{k:'name',label:'Name',value:p&&p.name},{k:'image',label:'Picture',type:'image',value:p&&p.image},{k:'group_id',label:'Group',type:'select',options:lookups.pgroups.map(g=>[g.id,g.name]),value:p&&p.group_id},{k:'price',label:'Price',type:'number',step:'0.01',value:p&&p.price},{k:'cost',label:'Cost',type:'number',step:'0.01',value:p?p.cost:0},{k:'stock',label:'Stock',type:'number',value:p?p.stock:0},{k:'barcode',label:'Barcode',value:p&&p.barcode},{k:'track_stock',label:'Track stock',type:'checkbox',value:p?p.track_stock:1},{k:'enabled',label:'Enabled',type:'checkbox',value:p?p.enabled:1}]},
+ 'Apps':{path:'/apps',cols:[['name','Name'],['exe','Program'],['category','Category'],['enabled','Enabled']],form:a=>[{k:'name',label:'Name',value:a&&a.name},{k:'exe',label:'Program path',value:a&&a.exe},{k:'args',label:'Arguments',value:a&&a.args},{k:'category',label:'Category',value:a&&a.category},{k:'enabled',label:'Enabled',type:'checkbox',value:a?a.enabled:1}]},
+ 'Operators':{path:'/operators',cols:[['username','Username'],['role','Role'],['disabled','Disabled']],form:o=>o?[{k:'role',label:'Role',type:'select',options:[['staff','Staff'],['admin','Admin']],value:o.role},{k:'password',label:'New password (optional)',type:'password'},{k:'disabled',label:'Disabled',type:'checkbox',value:o.disabled}]:[{k:'username',label:'Username'},{k:'password',label:'Password',type:'password'},{k:'role',label:'Role',type:'select',options:[['staff','Staff'],['admin','Admin']]}],noDel:true}
+};
+let setupTab='Computers';
+async function renderSetup(){
+ const c=SETUP[setupTab];const rows=await api('get',c.path);main._rows=rows;
+ await loadLookups();
+ $('#sbody').innerHTML=`<div class="bar"><h3>${setupTab}</h3><span class="grow"></span>${setupTab==='Computers'?'':`<button class="pri" data-s="new">Add</button>`}</div><div class="wrapx"><table><tr>${c.cols.map(x=>`<th>${x[1]}</th>`).join('')}<th></th></tr>${rows.map(r=>`<tr>${c.cols.map(([k,,f])=>`<td>${f==='img'?(r[k]?`<img class="thumb" alt="" src="${r[k]}">`:'<span class="thumb"></span>'):f==='$'?cur(r[k]):typeof r[k]==='boolean'||(k.match(/enabled|disabled|allow_/)&&(r[k]===0||r[k]===1))?(r[k]?'Yes':'No'):esc(r[k]??'')}</td>`).join('')}<td><div class="row"><button data-s="edit" data-id="${r.id}">Edit</button>${c.noDel?'':`<button class="dng" data-s="del" data-id="${r.id}">Delete</button>`}</div></td></tr>`).join('')}</table></div>`}
+async function renderAdmin(){
+ main.innerHTML=`<div class="bar" id="stabs">${[...Object.keys(SETUP),'Billing','Terms','Wallpapers','Network','LanCache','Permissions','Cluster','Settings','Audit log'].map(t=>`<button class="${t===setupTab?'pri':''}" data-st="${t}">${t}</button>`).join('')}</div><div id="sbody"></div>`;
+ if(setupTab==='Settings'){const s=await api('get','/settings');
+  $('#sbody').innerHTML=`<form class="stack" id="sf" style="max-width:480px">${Object.entries(s).filter(([k])=>!/^(bill_|tax_|terms_|repl_key$|staff_pc_|lancache_|library_dirs|network_|staff_perms$|allow_|wallpaper$|currency$)/.test(k)).map(([k,v])=>`<div><label for="s_${k}">${k.replace(/_/g,' ')}</label><input id="s_${k}" value="${esc(v)}"></div>`).join('')}<button class="pri">Save settings</button><button type="button" id="bk">Back up database now</button></form>
+  <p class="muted">require shift: 1 or 0 · grace seconds: how long a disconnected PC keeps its session · host autoregister: 1 lets new PCs add themselves, but they must present the enroll key. Idle logout minutes: 0 disables it.</p>`;
+  $('#bk').onclick=()=>act(async()=>{const r=await api('post','/backup');toast('Saved '+r.file)});
+  $('#sf').onsubmit=async e=>{e.preventDefault();const b={};Object.keys(s).filter(k=>$('#s_'+k)).forEach(k=>b[k]=$('#s_'+k).value);await act(()=>api('put','/settings',b),'Saved');await refreshMe()}}
+ else if(setupTab==='Audit log'){const a=await api('get','/audit?limit=300');$('#sbody').innerHTML=`<div class="wrapx"><table><tr><th>When</th><th>Who</th><th>Action</th><th>Detail</th></tr>${a.map(x=>`<tr><td>${when(x.ts)}</td><td>${esc(x.actor)}</td><td>${esc(x.action)}</td><td class="muted">${esc(x.detail)}</td></tr>`).join('')}</table></div>`}
+ else if(setupTab==='Billing')renderBilling();
+ else if(setupTab==='Terms')renderTerms();
+ else if(setupTab==='Wallpapers')renderWallpapers();
+ else if(setupTab==='Network')renderNetwork();
+ else if(setupTab==='Permissions')renderPermissions();
+ else if(setupTab==='LanCache')renderLancache();
+ else if(setupTab==='Cluster')renderCluster();
+ else if(setupTab==='Apps')renderApps();
+ else renderSetup()}
+main.addEventListener('click',async e=>{
+ const t=e.target.closest('[data-st]');if(t){setupTab=t.dataset.st;return renderAdmin()}
+ const b=e.target.closest('[data-s]');if(!b)return;const c=SETUP[setupTab],r=(main._rows||[]).find(x=>x.id===+b.dataset.id),R=()=>renderAdmin();
+ const clean=v=>{for(const k in v){if(k==='image'&&v[k]===undefined){delete v[k];continue}if(v[k]===''&&k!=='name'&&k!=='note')v[k]=null;if(typeof v[k]==='boolean')v[k]=v[k]?1:0}if(v.password===null)delete v.password;return v};
+ if(b.dataset.s==='new')modal('Add',c.form(null),v=>api('post',c.path,clean(v)).then(R),{submit:'Add'});
+ if(b.dataset.s==='edit')modal('Edit',c.form(r),v=>api('put',`${c.path}/${r.id}`,clean(v)).then(R));
+ if(b.dataset.s==='del')modal('Delete this item?',[],()=>api('delete',`${c.path}/${r.id}`).then(R),{submit:'Delete'})});
+
+/* ---------- bills: preview, print, history ---------- */
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function billHtml(b){
+ const c=b.currency||'',f=n=>c+(+n||0).toFixed(2),a4=b.paper==='a4';
+ const css=`@page{size:${a4?'A4':'80mm auto'};margin:${a4?'14mm':'3mm'}}*{box-sizing:border-box}body{margin:0;background:#fff;color:#000;font:${a4?'13px/1.5 Arial,Helvetica,sans-serif':'12px/1.35 "Courier New",monospace'};${a4?'':'width:74mm;padding:2mm'}}
+ h1{font-size:${a4?'22px':'16px'};margin:0 0 2px;text-align:center}.c{text-align:center}.r{text-align:right}.m{color:#444}.s{font-size:${a4?'12px':'11px'}}table{width:100%;border-collapse:collapse}td,th{padding:2px 0;vertical-align:top}th{text-align:left;border-bottom:1px dashed #000}th.r{text-align:right}
+ .hr{border-top:1px dashed #000;margin:6px 0}.tot td{font-weight:700;font-size:${a4?'16px':'14px'};border-top:1px solid #000;padding-top:4px}.draft{text-align:center;font-weight:700;letter-spacing:.2em;margin:4px 0}`;
+ const d=t=>t?new Date(t*1000).toLocaleString([], {dateStyle:'medium',timeStyle:'short'}):'';
+ const cg=b.groups.reduce((x,g)=>x+g.cgst,0),sg=b.groups.reduce((x,g)=>x+g.sgst,0),taxed=b.mode!=='none'&&b.groups.some(g=>g.cgstPct||g.sgstPct);
+ const ses=b.session;
+ return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(b.number||'Bill')}</title><style>${css}</style></head><body>
+ <h1>${esc(b.cafe.name)}</h1>
+ ${b.cafe.address?`<div class="c s">${esc(b.cafe.address).replace(/\n/g,'<br>')}</div>`:''}
+ ${b.cafe.phone?`<div class="c s">Phone: ${esc(b.cafe.phone)}</div>`:''}
+ ${b.cafe.gstin?`<div class="c s">GSTIN: ${esc(b.cafe.gstin)}</div>`:''}
+ <div class="hr"></div>
+ ${b.number?'':'<div class="draft">DRAFT</div>'}
+ <table class="s"><tr><td>${b.number?`Bill no: <b>${esc(b.number)}</b>`:'Bill (not numbered yet)'}</td><td class="r">${d(b.issued)}</td></tr>
+ <tr><td>Computer: ${esc(ses.host)}</td><td class="r">Customer: ${esc(ses.customer)}</td></tr>
+ <tr><td>In: ${d(ses.started)}</td><td class="r">${ses.active?'Still in use':'Out: '+d(ses.ended)}</td></tr>
+ <tr><td colspan="2">Time: ${esc(ses.duration)}</td></tr></table>
+ <div class="hr"></div>
+ <table><tr><th>Item</th><th class="r">Qty</th><th class="r">Amount</th></tr>
+ ${b.lines.map(l=>l.kind==='info'?`<tr><td colspan="3" class="m s">${esc(l.desc)}: ${esc(l.detail)}</td></tr>`
+  :`<tr><td>${esc(l.desc)}${l.detail?`<div class="m s">${esc(l.detail)}</div>`:''}</td><td class="r">${l.kind==='food'?l.qty:''}</td><td class="r">${f(l.amount)}</td></tr>`).join('')||'<tr><td colspan="3" class="m">No charges</td></tr>'}
+ </table><div class="hr"></div>
+ <table>
+ ${b.mode==='inclusive'?`<tr><td class="m s" colspan="2">Prices include tax</td></tr>`:''}
+ ${taxed?`<tr><td>Taxable value</td><td class="r">${f(b.taxable)}</td></tr>`
+   +b.groups.filter(g=>g.cgstPct||g.sgstPct).map(g=>`<tr><td class="s">${esc(g.label)}: CGST ${g.cgstPct}%</td><td class="r">${f(g.cgst)}</td></tr><tr><td class="s">${esc(g.label)}: SGST ${g.sgstPct}%</td><td class="r">${f(g.sgst)}</td></tr>`).join('')
+   +`<tr><td>Total CGST</td><td class="r">${f(cg)}</td></tr><tr><td>Total SGST</td><td class="r">${f(sg)}</td></tr>`
+   :(b.extra||b.roundOff?`<tr><td>Sub total</td><td class="r">${f(b.subtotal)}</td></tr>`:'')}
+ ${b.extra?`<tr><td>${esc(b.extra.name)} ${b.extra.pct}%</td><td class="r">${f(b.extra.amount)}</td></tr>`:''}
+ ${b.roundOff?`<tr><td>Round off</td><td class="r">${b.roundOff>0?'+':''}${b.roundOff.toFixed(2)}</td></tr>`:''}
+ <tr class="tot"><td>TOTAL</td><td class="r">${f(b.total)}</td></tr></table>
+ ${b.cafe.footer?`<div class="hr"></div><div class="c s">${esc(b.cafe.footer).replace(/\n/g,'<br>')}</div>`:''}
+ </body></html>`}
+async function openBill(q){
+ let b;try{b=q.billId?await api('get','/bills/'+q.billId):await api('get','/bill-preview?'+new URLSearchParams(q))}catch(e){return toast(e.message)}
+ showBill(b)}
+function showBill(b){
+ window.__bill=b;
+ $('#mbox').style.width='min(640px,100%)';
+ $('#mbox').innerHTML=`<h3>${b.number?esc(b.number):'Bill preview'}</h3><iframe id="bf" title="Bill" style="width:100%;height:min(58vh,520px);border:1px solid var(--line);border-radius:8px;background:#fff;margin-top:10px"></iframe>
+ <div class="row" style="margin-top:10px"><button class="pri" id="bprint">${b.number?'Print again':'Save and print'}</button><button data-close>Close</button><span class="muted">${b.number?'':'Printing gives the bill a number and keeps a copy.'}</span></div>`;
+ const fr=$('#bf');fr.srcdoc=billHtml(b);$('#modal').classList.add('on');
+ const doPrint=()=>{try{fr.contentWindow.focus();fr.contentWindow.print()}catch(e){toast('Printing is not available here')}};
+ $('#bprint').onclick=async()=>{
+  if(!b.number){try{b=await api('post','/bills',{sessionId:b.session.id})}catch(e){return toast(e.message)}
+   window.__bill=b;$('#mbox h3').textContent=b.number;$('#bprint').textContent='Print again';fr.onload=()=>{fr.onload=null;doPrint()};fr.srcdoc=billHtml(b);return}
+  doPrint()}}
+async function renderBills(){
+ const [ss,bs]=await Promise.all([api('get','/sessions?limit=60'),api('get','/bills')]);
+ main.innerHTML=`<div class="bar"><h3>Bills</h3><span class="muted">Print a bill for any session: computer time plus the food and drinks ordered.</span></div>
+ <h3 style="margin:6px 0 10px;font-size:15px">Recent sessions</h3><div class="wrapx"><table><tr><th>Computer</th><th>Customer</th><th>Started</th><th>Ended</th><th class="num">Usage</th><th></th></tr>
+ ${ss.map(x=>`<tr><td>${esc(x.host)}</td><td>${esc(x.username||'Staff')}</td><td>${when(x.started)}</td><td>${x.ended?when(x.ended):'<span class="chip in-use">active</span>'}</td><td class="num">${cur(x.cost)}</td><td><button data-bs="${x.id}">Bill</button></td></tr>`).join('')||'<tr><td colspan="6" class="muted">No sessions yet.</td></tr>'}</table></div>
+ <h3 style="margin:22px 0 10px;font-size:15px">Printed bills</h3><div class="wrapx"><table><tr><th>Number</th><th>When</th><th>Computer</th><th>Customer</th><th>By</th><th class="num">Total</th><th></th></tr>
+ ${bs.map(x=>`<tr><td><b>${esc(x.number)}</b></td><td>${when(x.ts)}</td><td>${esc(x.host||'')}</td><td>${esc(x.customer||'Staff')}</td><td>${esc(x.operator||'')}</td><td class="num">${cur(x.total)}</td><td><button data-bb="${x.id}">View / reprint</button></td></tr>`).join('')||'<tr><td colspan="7" class="muted">No bills printed yet.</td></tr>'}</table></div>`}
+main.addEventListener('click',e=>{
+ const s=e.target.closest('[data-bs]');if(s)return openBill({sessionId:s.dataset.bs});
+ const bb=e.target.closest('[data-bb]');if(bb)return openBill({billId:bb.dataset.bb});
+ const hb=e.target.closest('[data-a=bill]');if(hb)openBill({hostId:hb.dataset.id})});
+
+/* ---------- billing setup (admin) ---------- */
+const BILLF=[
+ ['Business details on the bill',[['bill_name','Name on bill (blank = cafe name)'],['bill_address','Address','textarea'],['bill_phone','Phone'],['bill_gstin','GSTIN / tax number'],['bill_footer','Footer message','textarea'],['bill_prefix','Bill number prefix'],['currency','Currency symbol'],['bill_paper','Paper','select',[['80mm','Receipt printer (80 mm)'],['a4','A4 page']]]]],
+ ['Tax',[['tax_mode','Tax','select',[['none','No tax'],['exclusive','Add tax on top of prices'],['inclusive','Prices already include tax']]]]],
+ ['Computer time: CGST and SGST',[['tax_time_cgst','CGST %','number'],['tax_time_sgst','SGST %','number']]],
+ ['Food and drinks: CGST and SGST',[['tax_food_cgst','CGST %','number'],['tax_food_sgst','SGST %','number']]],
+ ['Other charge (optional)',[['bill_extra_name','Name, e.g. Service charge'],['bill_extra_pct','Percent','number'],['bill_extra_applies','Applies to','select',[['both','Time and food'],['time','Computer time only'],['food','Food and drinks only']]]]],
+ ['Rounding',[['bill_round','Round the total','select',[['0','No, show paise'],['1','To the nearest whole number']]]]]];
+async function renderBilling(){
+ const s=await api('get','/settings');
+ $('#sbody').innerHTML=`<form class="stack" id="bf2" style="max-width:520px">${BILLF.map(([h,fs])=>`<h3 style="font-size:15px;margin-top:8px">${h}</h3>${fs.map(([k,l,t,o])=>`<div><label for="b_${k}">${l}</label>${t==='select'?`<select id="b_${k}">${o.map(([v,x])=>`<option value="${v}" ${String(s[k])===v?'selected':''}>${x}</option>`).join('')}</select>`:t==='textarea'?`<textarea id="b_${k}" rows="2">${esc(s[k])}</textarea>`:`<input id="b_${k}" ${t==='number'?'type="number" step="0.01" min="0"':''} value="${esc(s[k])}">`}</div>`).join('')}`).join('')}
+ <button class="pri">Save billing settings</button><p class="muted">Check GST rates with your accountant. With "add tax on top", the amounts on the bill are before tax; with "prices already include tax", the tax is worked out from the price. An extra charge is added on the amount before tax and is not taxed.</p></form>`;
+ $('#bf2').onsubmit=async e=>{e.preventDefault();const b={};BILLF.forEach(([,fs])=>fs.forEach(([k])=>b[k]=$('#b_'+k).value));await act(()=>api('put','/settings',b),'Billing settings saved');await refreshMe()}}
+
+/* ---------- apps: pick from a PC, bulk actions, who can use what ---------- */
+let appSel=new Set(),appConfirm=false;
+async function renderApps(){
+ const rows=await api('get','/apps');const files=await api('get','/files').catch(()=>[]);const fmap=Object.fromEntries(files.map(f=>[f.id,f]));const fsz=n=>n==null?'':n<1024?n+' B':n<1048576?(n/1024).toFixed(0)+' KB':n<1073741824?(n/1048576).toFixed(1)+' MB':(n/1073741824).toFixed(2)+' GB';await loadLookups();const ug=Object.fromEntries(lookups.groups.map(g=>[g.id,g.name])),hg=Object.fromEntries(lookups.hgroups.map(g=>[g.id,g.name]));
+ main._rows=rows;appSel=new Set([...appSel].filter(id=>rows.some(r=>r.id===id)));
+ const n=appSel.size,hue=t=>{let h=0;for(const c of String(t))h=(h*31+c.charCodeAt(0))%360;return h};
+ $('#sbody').innerHTML=`<div class="bar"><h3>Apps</h3><span class="muted">Programs and websites customers see on their desktop</span><span class="grow"></span>
+ <button class="pri" data-ap="scan">Add from a computer</button><button data-ap="add">Add program or website</button></div>
+ ${n?`<div class="bar"><b>${n} selected</b><button data-ap="bulk-on">Enable</button><button data-ap="bulk-off">Disable</button><button class="dng" data-ap="bulk-rm">${appConfirm?'Click again to remove '+n:'Remove'}</button><button data-ap="clear">Clear</button></div>`:''}
+ <div class="wrapx"><table><tr><th style="width:30px"><input type="checkbox" data-ap="selall" style="width:auto" ${n&&n===rows.length?'checked':''} aria-label="Select all"></th><th>Name</th><th>Program or address</th><th>Category</th><th>Available to</th><th>On</th><th></th></tr>
+ ${rows.map(r=>`<tr style="${r.enabled?'':'opacity:.55'}"><td><input type="checkbox" data-ap="sel" data-id="${r.id}" style="width:auto" ${appSel.has(r.id)?'checked':''} aria-label="Select ${esc(r.name)}"></td>
+ <td><div class="row" style="flex-wrap:nowrap"><span style="width:28px;height:28px;border-radius:7px;display:grid;place-items:center;font-weight:700;color:#fff;flex:none;background:hsl(${hue(r.name)} 60% 45%)">${esc(r.name.charAt(0).toUpperCase())}</span><b>${esc(r.name)}</b></div></td>
+ <td class="muted" style="word-break:break-all">${/^file:\d+$/.test(r.exe)?'File: '+esc((fmap[r.exe.slice(5)]||{name:'(missing)'}).name):esc(r.exe)}</td><td>${esc(r.category||'')}</td>
+ <td class="muted">${esc(r.user_group_id?ug[r.user_group_id]||'?':'Everyone')}${r.host_group_id?' · '+esc(hg[r.host_group_id]||'?')+' PCs':''}</td>
+ <td><input type="checkbox" data-ap="toggle" data-id="${r.id}" style="width:auto" ${r.enabled?'checked':''} aria-label="Enabled"></td>
+ <td><button data-ap="edit" data-id="${r.id}">Edit</button></td></tr>`).join('')||'<tr><td colspan="7" class="muted">No apps yet. Use "Add from a computer" to pick from the programs installed on a customer PC.</td></tr>'}</table></div>
+ ${me.role==='admin'?`<div class="bar" style="margin-top:26px"><h3>Files and games</h3><span class="muted">Share files, installers and whole game folders with the PCs. Any size.</span><span class="grow"></span>
+ <button data-fl="link">Add from server folder</button><label class="btn pri" style="cursor:pointer">Upload a file<input type="file" id="upf" hidden></label></div><div id="upst" class="muted" role="status"></div>
+ <div id="jobs"></div>
+ <div class="wrapx"><table><tr><th>Name</th><th>Type</th><th>Size</th><th>Added</th><th></th></tr>
+ ${files.map(f=>`<tr><td><b>${esc(f.name)}</b>${f.src?`<div class="muted" style="font-size:12px;word-break:break-all">${esc(f.src)}</div>`:''}</td><td>${f.kind==='dir'?'Folder (on server)':f.linked?'File (on server)':'Uploaded'}</td><td>${fsz(f.size)}</td><td class="muted">${new Date(f.created).toLocaleString()}</td>
+ <td><button data-fl="app" data-id="${f.id}" data-name="${esc(f.name)}">Add as app</button> <button class="dng" data-fl="del" data-id="${f.id}">${f.linked?'Remove':'Delete'}</button></td></tr>`).join('')||'<tr><td colspan="5" class="muted">Nothing shared yet.</td></tr>'}</table></div>
+ <p class="muted" style="max-width:78ch"><b>From the server's disk:</b> press "Add from server folder", pick the library folders once (for example <code>D:\\Games</code>), then choose a game folder or a file. It is used in place, never copied, so there is no size limit. A folder is streamed to the PC and unpacked there when a customer opens it; type the program to start inside it (for example <code>Game\game.exe</code>) as Arguments.
+ <b>From a PC:</b> in a PC's Files window press "To server" on a file. <b>Uploads</b> have no limit except the server's free disk space. A zip is unzipped on the PC; programs (.exe, .msi, .bat) are run; anything else opens with the PC's default app. Linux PCs need the <code>unzip</code> package. For big downloads from Steam, Epic and others use the LanCache tab. Replica servers do not copy uploaded files.</p>`:''}`;pollJobs()}
+main.addEventListener('change',e=>{const f=e.target.id==='upf'&&e.target.files[0];if(!f)return;
+ const st=$('#upst'),x=new XMLHttpRequest();x.open('POST','/api/files?name='+encodeURIComponent(f.name));x.setRequestHeader('authorization','Bearer '+token);x.setRequestHeader('content-type','application/octet-stream');
+ x.upload.onprogress=ev=>{if(ev.lengthComputable)st.textContent='Uploading '+f.name+': '+Math.round(ev.loaded/ev.total*100)+'%'};
+ x.onload=()=>{let j={};try{j=JSON.parse(x.responseText)}catch(_){}e.target.value='';if(x.status===200){toast('Uploaded '+f.name);renderApps()}else{st.textContent=j.error||'Upload failed'}};
+ x.onerror=()=>{st.textContent='Upload failed (connection lost)'};x.send(f)});
+let jobTimer=null;async function pollJobs(){clearTimeout(jobTimer);const el=$('#jobs');if(!el)return;
+ try{const js=await api('get','/files/jobs');el.innerHTML=js.slice(-5).map(j=>`<div class="muted" style="margin:4px 0">${j.state==='running'?`Copying ${esc(j.name)} from a PC: ${Math.round(j.done/j.total*100)}%`:j.state==='done'?`${esc(j.name)} copied to the server.`:`${esc(j.name)} failed: ${esc(j.error)}`}</div>`).join('');
+  if(js.some(j=>j.state==='running'))jobTimer=setTimeout(pollJobs,2000)}catch(e){}}
+async function linkModal(){
+ let roots=(await api('get','/library')).roots,cur='';
+ $('#mbox').style.width='min(900px,100%)';
+ const draw=async()=>{
+  if(!roots.length){$('#mbox').innerHTML=`<div class="bar"><h3>Add from server folder</h3><span class="grow"></span><button data-close>Close</button></div><p>Choose the folders on the server that may be shared (one per line), for example <code>D:\\Games</code> or <code>/srv/games</code>. Nothing outside them can be browsed.</p><textarea id="lroots" rows="4" style="width:100%" placeholder="D:\\Games"></textarea><div class="row" style="margin-top:8px"><button class="pri" id="lsave">Save folders</button><span id="lmsg" class="muted"></span></div>`;
+   $('#lsave').onclick=async()=>{try{roots=(await api('put','/library',{dirs:$('#lroots').value.split('\n')})).roots;draw()}catch(e){$('#lmsg').textContent=e.message}};return}
+  const r=await api('get','/library/browse?path='+encodeURIComponent(cur));cur=r.path;
+  $('#mbox').innerHTML=`<div class="bar"><h3>Add from server folder</h3><span class="grow"></span><button id="ledit">Library folders</button><button data-close>Close</button></div>
+   <div class="row" style="gap:6px;margin-bottom:8px"><button id="lup" ${cur?'':'disabled'}>Up</button><span class="muted" style="word-break:break-all">${esc(cur||'Library folders')}</span></div>
+   <div class="wrapx" style="max-height:52vh;overflow:auto"><table>${r.entries.map(f=>`<tr><td>${f.dir?`<button class="lnk" data-open="${esc(f.path)}">${esc(f.name)}</button>`:esc(f.name)}</td><td class="num muted">${f.size==null?'':fsz(f.size)}</td><td style="white-space:nowrap">${cur?`<button data-pick="${esc(f.path)}" data-name="${esc(f.name)}">Add${f.dir?' this folder':''}</button>`:''}</td></tr>`).join('')||'<tr><td class="muted">Empty.</td></tr>'}</table></div>
+   <p class="muted" id="lmsg" style="margin:8px 0 0">${cur?'Folders are shared in place and streamed to PCs. Nothing is copied on the server.':'Open a library folder.'}</p>`;
+  $('#ledit').onclick=()=>{roots=[];draw()};$('#lup').onclick=()=>{cur=r.parent||'';draw()};
+  $('#mbox').querySelector('table').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
+   if(b.dataset.open){cur=b.dataset.open;return draw()}
+   if(b.dataset.pick){$('#lmsg').textContent='Adding, measuring the folder…';try{await api('post','/files/link',{path:b.dataset.pick,name:b.dataset.name});closeModal();toast('Added');renderApps()}catch(er){$('#lmsg').textContent=er.message}}}};
+ $('#modal').classList.add('on');draw()}
+main.addEventListener('click',async e=>{const b=e.target.closest('[data-fl]');if(!b)return;const id=+b.dataset.id;
+ if(b.dataset.fl==='link')return linkModal();
+ if(b.dataset.fl==='app'){const n=b.dataset.name.replace(/\.[^.]+$/,'');return modal('Add file as app',[{k:'name',label:'Name shown to customers',value:n},{k:'args',label:'Start file inside a zip (optional)',value:''},{k:'category',label:'Category',value:''}],v=>api('post','/apps',cleanApp({name:v.name,exe:'file:'+id,args:v.args,category:v.category,enabled:1})).then(renderApps),{submit:'Add'})}
+ if(b.dataset.fl==='del'){if(!confirm('Remove this from the shared files? Apps that open it are removed too. Files on the server\'s own disk are not deleted.'))return;await act(()=>api('delete','/files/'+id),'Deleted');renderApps()}});
+SETUP.Apps.form=a=>[{k:'name',label:'Name shown to customers',value:a&&a.name},{k:'exe',label:'Program path or website address (https://...)',value:a&&a.exe},{k:'args',label:'Arguments (optional)',value:a&&a.args},{k:'category',label:'Category',value:a&&a.category},
+ {k:'user_group_id',label:'Who can use it',type:'select',options:[['','Everyone'],...lookups.groups.map(g=>[g.id,g.name+' only'])],value:a&&a.user_group_id},
+ {k:'host_group_id',label:'Which computers',type:'select',options:[['','All computers'],...lookups.hgroups.map(g=>[g.id,g.name+' computers only'])],value:a&&a.host_group_id},
+ {k:'enabled',label:'Enabled',type:'checkbox',value:a?a.enabled:1}];
+const cleanApp=v=>{for(const k in v){if(v[k]===''&&k!=='name')v[k]=null;if(typeof v[k]==='boolean')v[k]=v[k]?1:0}return v};
+async function scanModal(){
+ const online=st.hosts.filter(h=>h.online);
+ if(!online.length)return toast('No computer is online. Start the client on a customer PC first.');
+ $('#mbox').innerHTML=`<form class="stack" id="scf"><h3>Add programs from a computer</h3><span class="muted">Choose a customer PC. It lists the programs installed on it, and you pick the ones to offer.</span>
+ <div><label for="schost">Computer</label><select id="schost">${online.map(h=>`<option value="${h.id}">${esc(h.name)}</option>`).join('')}</select></div>
+ <div class="row"><button class="pri">Scan</button><button type="button" data-close>Cancel</button></div><div id="scout" class="muted"></div></form>`;
+ $('#modal').classList.add('on');
+ $('#scf').onsubmit=async e=>{e.preventDefault();const id=$('#schost').value;$('#scout').textContent='Scanning…';
+  try{await api('post',`/hosts/${id}/scan-apps`)}catch(er){$('#scout').textContent=er.message;return}
+  for(let i=0;i<25;i++){await sleep(800);let r;try{r=await api('get',`/hosts/${id}/inventory`)}catch(er){break}if(r.ready)return showInventory(r.items)}
+  $('#scout').textContent='That computer did not answer. Make sure its client is the latest version.'}}
+function showInventory(items){
+ const pick=new Set();
+ const draw=()=>{const q=($('#invq').value||'').toLowerCase();
+  $('#invlist').innerHTML=items.map((i,x)=>({i,x})).filter(({i})=>!q||(i.name+i.exe).toLowerCase().includes(q)).map(({i,x})=>`<label class="row" style="padding:6px 4px;border-bottom:1px solid var(--line);flex-wrap:nowrap;${i.added?'opacity:.5':''}"><input type="checkbox" data-inv="${x}" style="width:auto" ${i.added?'disabled checked':pick.has(x)?'checked':''}><span class="grow"><b>${esc(i.name)}</b>${i.added?' <span class="chip">already added</span>':''}<div class="muted" style="font-size:12px;word-break:break-all">${esc(i.exe)}</div></span></label>`).join('')||'<span class="muted">Nothing matches.</span>';
+  $('#invn').textContent=pick.size+' selected'};
+ $('#mbox').style.width='min(620px,100%)';
+ $('#mbox').innerHTML=`<h3>Programs found (${items.length})</h3><input id="invq" placeholder="Search programs" style="margin-top:8px"><div id="invlist" style="max-height:44vh;overflow:auto;margin:10px 0"></div>
+ <div class="row"><label for="invcat">Category</label><input id="invcat" value="Apps" style="width:140px"><button class="pri" id="invadd">Add selected</button><button data-close>Cancel</button><span class="muted" id="invn"></span></div>`;
+ draw();$('#invq').oninput=draw;
+ $('#invlist').onchange=e=>{const x=e.target.dataset.inv;if(x===undefined)return;e.target.checked?pick.add(+x):pick.delete(+x);$('#invn').textContent=pick.size+' selected'};
+ $('#invadd').onclick=async()=>{if(!pick.size)return toast('Tick at least one program');
+  const cat=$('#invcat').value.trim()||null;
+  const r=await act(()=>api('post','/apps/bulk',{items:[...pick].map(x=>({...items[x],category:cat}))}));
+  if(r){closeModal();toast(`${r.added} added${r.skipped?`, ${r.skipped} skipped`:''}`);renderApps()}}}
+main.addEventListener('click',async e=>{
+ const b=e.target.closest('[data-ap]');if(!b)return;const a=b.dataset.ap,id=+b.dataset.id,r=(main._rows||[]).find(x=>x.id===id);
+ if(a!=='bulk-rm')appConfirm=false;
+ if(a==='scan')return scanModal();
+ if(a==='add')return modal('Add program or website',SETUP.Apps.form(null),v=>api('post','/apps',cleanApp(v)).then(renderApps),{submit:'Add'});
+ if(a==='edit')return modal('Edit app',SETUP.Apps.form(r),v=>api('put','/apps/'+id,cleanApp(v)).then(renderApps));
+ if(a==='sel'){b.checked?appSel.add(id):appSel.delete(id);return renderApps()}
+ if(a==='selall'){const rows=main._rows||[];appSel=b.checked?new Set(rows.map(x=>x.id)):new Set();return renderApps()}
+ if(a==='clear'){appSel.clear();return renderApps()}
+ if(a==='toggle'){await act(()=>api('put','/apps/'+id,{enabled:b.checked?1:0}));return renderApps()}
+ if(a==='bulk-on'||a==='bulk-off'){await act(()=>api('post','/apps/bulk-enable',{ids:[...appSel],enabled:a==='bulk-on'}),'Updated');return renderApps()}
+ if(a==='bulk-rm'){if(!appConfirm){appConfirm=true;return renderApps()}appConfirm=false;await act(()=>api('post','/apps/bulk-delete',{ids:[...appSel]}),'Removed');appSel.clear();return renderApps()}});
+
+/* ---------- balance: add or take away money and time ---------- */
+async function balanceModal(userId,after){
+ const u=(await api('get','/users?q=')).find(x=>x.id===userId);if(!u)return toast('User not found');
+ const admin=!!me.perms.noncash;
+ modal(`Balance for ${u.username}`,[
+  {k:'amount',label:'Money. Use a minus sign to take money away',type:'number',step:'0.01'},
+  {k:'minutes',label:'Time in minutes. Use a minus sign to remove time',type:'number'},
+  {k:'cash',label:'How',type:'select',options:[['true','Cash handled at the counter (goes in the register)'],...(admin?[['false','Correction or gift, no cash (admin)']]:[])],value:'true'},
+  {k:'note',label:'Reason (required for a correction)'}],
+  async v=>{const r=await api('post',`/users/${userId}/adjust`,{amount:v.amount,minutes:v.minutes,cash:v.cash==='true',note:v.note});toast(`Balance is now ${cur(r.balance)}${r.seconds?' · bank '+dur(r.seconds):''}`);after&&after()},
+  {submit:'Apply',extra:`<p class="muted" style="margin:6px 0 2px">Now: <b>${cur(u.balance)}</b>${u.seconds?' · time bank '+dur(u.seconds):''}</p>`});
+}
+main.addEventListener('click',e=>{const fb=e.target.closest('[data-a=files]');if(fb){openFiles(+fb.dataset.id);return}
+});
+main.addEventListener('click',e=>{
+ const bb=e.target.closest('[data-a=bal]');if(bb){const h=st.hosts.find(x=>x.id===+bb.dataset.id);if(h&&h.session&&h.session.userId)balanceModal(h.session.userId,()=>{});return}
+ const wb=e.target.closest('[data-a=watch]');if(wb)openWatch(+wb.dataset.id)});
+
+/* ---------- watch a PC, and (admin) take control or run checks ---------- */
+let watch=null;
+async function openWatch(hostId){
+ const h=st.hosts.find(x=>x.id===hostId);if(!h||!h.online)return toast('That computer is offline');
+ const admin=!!(me.perms.control||me.perms.diag),w=watch={id:hostId,control:false,run:true,last:0};
+ $('#mbox').style.width='min(1080px,100%)';
+ $('#mbox').innerHTML=`<div class="bar"><h3>${esc(h.name)}</h3><span class="muted" id="wstat">Connecting…</span><span class="grow"></span>
+  ${admin?'<label class="row" style="gap:6px"><input type="checkbox" id="wctl" style="width:auto">Take control</label>':''}<button id="wpause">Pause</button><button data-close>Close</button></div>
+  <div id="wscr" tabindex="0" style="position:relative;background:#000;border-radius:8px;overflow:hidden;min-height:220px;outline:none"><img id="wimg" alt="Screen of ${esc(h.name)}" draggable="false" style="display:block;width:100%;height:auto"><div id="wmsg" class="muted" style="position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px">Connecting…</div></div>
+  <p class="muted" style="margin:8px 0 0">The customer sees a notice on the screen while you are watching.${admin?' Everything you do here is recorded in the audit log.':''}</p>
+  ${admin?`<div id="wtools" style="margin-top:12px" hidden><div class="row"><input id="wtext" placeholder="Type text into the computer" style="flex:1;min-width:180px"><button id="wsend">Send text</button>${['Enter','Escape','Tab','Backspace'].map(k=>`<button data-key="${k.toLowerCase()}">${k}</button>`).join('')}</div></div>
+  <h4 style="margin:16px 0 8px;font-size:14px">Checks</h4><div class="row" id="wdiag"></div><pre id="wout" style="margin:10px 0 0;max-height:240px;overflow:auto;background:var(--panel2);padding:10px;border-radius:8px;white-space:pre-wrap;display:none;user-select:text"></pre>`:''}`;
+ $('#modal').classList.add('on');
+ window.__onClose=()=>{watch=null;api('post',`/hosts/${hostId}/remote`,{mode:'off'}).catch(()=>{})};
+ const img=$('#wimg'),scr=$('#wscr');
+ // the picture is only shown once the first frame arrives
+ (async()=>{while(watch===w){
+   if(w.run){try{const r=await api('get',`/hosts/${hostId}/screen?w=${w.control?1280:960}`);if(watch!==w)break;img.src=r.image;$('#wmsg').style.display='none';
+     $('#wstat').textContent=[r.session?'User: '+r.session.name:'No session',r.stats&&r.stats.cpu!=null?`CPU ${r.stats.cpu}%`:'',r.stats?`Memory ${r.stats.mem}%`:''].filter(Boolean).join(' · ')}
+    catch(er){if(watch!==w)break;$('#wmsg').style.display='grid';$('#wmsg').textContent=er.message;$('#wstat').textContent=''}}
+   await sleep(w.control?450:1200)}})();
+ $('#wpause').onclick=()=>{w.run=!w.run;$('#wpause').textContent=w.run?'Pause':'Resume'};
+ if(!admin)return;
+ const send=b=>api('post',`/hosts/${hostId}/input`,b).catch(er=>toast(er.message));
+ const pos=e=>{const r=img.getBoundingClientRect();return{x:Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),y:Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))}};
+ $('#wctl').onchange=async e=>{try{await api('post',`/hosts/${hostId}/remote`,{mode:e.target.checked?'control':'view'});w.control=e.target.checked;$('#wtools').hidden=!w.control;scr.style.cursor=w.control?'crosshair':'default';if(w.control)scr.focus()}catch(er){e.target.checked=false;toast(er.message)}};
+ let clickT=null;
+ img.addEventListener('click',e=>{if(!w.control)return;const p=pos(e);if(clickT){clearTimeout(clickT);clickT=null;return send({kind:'dblclick',...p})}clickT=setTimeout(()=>{clickT=null;send({kind:'click',...p})},240)});
+ img.addEventListener('contextmenu',e=>{e.preventDefault();if(w.control)send({kind:'rclick',...pos(e)})});
+ scr.addEventListener('wheel',e=>{if(!w.control)return;e.preventDefault();send({kind:'scroll',dy:e.deltaY>0?3:-3})},{passive:false});
+ const KEYS={Enter:'enter',Escape:'escape',Tab:'tab',Backspace:'backspace',Delete:'delete',ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',Home:'home',End:'end',PageUp:'pageup',PageDown:'pagedown'};
+ scr.addEventListener('keydown',e=>{if(!w.control)return;if(e.key==='Escape'&&!e.shiftKey)return;
+  if(KEYS[e.key]){e.preventDefault();send({kind:'key',key:KEYS[e.key]})}else if(e.key.length===1&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();send({kind:'text',text:e.key})}});
+ $('#wsend').onclick=()=>{const t=$('#wtext').value;if(t){send({kind:'text',text:t});$('#wtext').value=''}};
+ $('#wtext').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#wsend').click()}});
+ $('#wtools').addEventListener('click',e=>{const k=e.target.closest('[data-key]');if(k)send({kind:'key',key:k.dataset.key})});
+ const dg=await api('get','/diag-list');
+ $('#wdiag').innerHTML=Object.entries(dg).map(([k,v])=>`<button data-diag="${k}">${esc(v)}</button>`).join('');
+ $('#wdiag').onclick=async e=>{const b=e.target.closest('[data-diag]');if(!b)return;let arg;
+  if(b.dataset.diag==='kill-process'){arg=prompt('Program to close (for example notepad.exe)');if(!arg)return}
+  if(b.dataset.diag==='restart-client'&&!confirm('Restart the cafe client on '+h.name+'? Any customer session may be interrupted.'))return;
+  const out=$('#wout');out.style.display='block';out.textContent='Running…';b.disabled=true;
+  try{const r=await api('post',`/hosts/${hostId}/diag`,{id:b.dataset.diag,arg});out.textContent=r.output||'(no output)'}catch(er){out.textContent=er.message}b.disabled=false}};
+
+/* ---------- networks (VLANs) and cluster ---------- */
+function netLabel(sn){let l={},v={};try{l=JSON.parse(cfg.network_labels||'{}');v=JSON.parse(cfg.network_vlans||'{}')}catch(e){}const parts=[];if(v[sn])parts.push('VLAN '+v[sn]);if(l[sn])parts.push(l[sn]);return parts.length?parts.join(' · ')+' ('+sn+')':sn}
+async function renderNetwork(){
+ const n=await api('get','/networks');
+ const online=n.pcs.filter(p=>p.status!=='offline').length;
+ $('#sbody').innerHTML=`<p class="muted" style="max-width:74ch;margin:0 0 14px">PCs report their own address and subnet when they connect, so they can sit on any VLAN as long as they can reach this server on TCP ${n.port}. A PC does not know its own VLAN tag (the switch adds it), so enter the tag for each subnet below once. Wake-on-LAN for a sleeping PC is sent by another online PC in the same subnet.</p>
+ <h3 style="font-size:15px;margin:0 0 8px">Server</h3>
+ <div class="wrapx"><table><tr><th>Name</th><th>Interface</th><th>Address (give this to the PCs)</th><th>Subnet</th></tr>${n.serverAddresses.map(a=>`<tr><td>${esc(n.serverName)}</td><td>${esc(a.iface)}</td><td><code>${esc(a.ip)}:${n.port}</code></td><td>${esc(netLabel(a.subnet||''))}</td></tr>`).join('')||'<tr><td colspan="4" class="muted">No network address found.</td></tr>'}</table></div>
+ <h3 style="font-size:15px;margin:22px 0 8px">Subnets and VLANs</h3><div class="wrapx"><table><tr><th>Subnet</th><th>VLAN tag</th><th>Name</th><th>PCs online</th><th></th></tr>
+ ${n.networks.map(x=>x.subnet==='unknown'?`<tr><td>Not reported yet</td><td></td><td></td><td>${x.online} / ${x.total}</td><td class="muted">${esc(x.hosts.join(', '))}</td></tr>`:`<tr><td>${esc(x.subnet)}</td><td><input data-vlan="${esc(x.subnet)}" value="${esc(x.vlan)}" inputmode="numeric" placeholder="e.g. 30" style="width:80px"></td><td><input data-lbl="${esc(x.subnet)}" value="${esc(x.label)}" placeholder="e.g. Gaming room" style="max-width:220px"></td><td>${x.online} / ${x.total}</td><td><button data-scan="${esc(x.subnet)}">Scan</button></td></tr>`).join('')||'<tr><td colspan="5" class="muted">No PCs yet.</td></tr>'}</table></div>
+ <div class="row" style="margin:12px 0 0;gap:8px;flex-wrap:wrap"><input id="scanin" placeholder="VLAN tag (30) or subnet (10.0.30.0/24)" style="min-width:260px"><button id="scango">Scan this VLAN or subnet</button><span class="muted" id="scanmsg"></span></div>
+ <div id="scanout" style="margin-top:12px"></div>
+ <h3 style="font-size:15px;margin:22px 0 8px">Computers</h3><div class="wrapx"><table><tr><th>PC</th><th>State</th><th>Address the server sees</th><th>PC's own address</th><th>MAC</th><th>Subnet</th><th>VLAN</th></tr>
+ ${n.pcs.map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.status.replace('-',' '))}</td><td>${esc(p.seen_ip)}</td><td>${esc(p.own_ip)}</td><td class="muted">${esc(p.mac)}</td><td>${esc(p.subnet)}</td><td>${esc((p.vlan?p.vlan+' ':'')+(p.label?'('+p.label+')':''))}</td></tr>`).join('')||'<tr><td colspan="7" class="muted">No PCs yet.</td></tr>'}</table></div>
+ <p class="muted" style="margin:6px 0 0">${online} of ${n.pcs.length} online. When the PC's own address differs from the one the server sees, something between them is translating addresses (NAT).</p>
+ <h3 style="font-size:15px;margin:22px 0 8px">Who may reach this server</h3>
+ <p class="muted" style="max-width:74ch;margin:0 0 10px">Keeps customer PCs away from everything on the server except the one connection they need. Leave a box empty for no restriction. PCs on a network outside the first list are refused. The second list is the only place the console and its API open from, so a compromised PC cannot even reach the sign-in page. Separate several subnets with commas.</p>
+ <div class="wrapx"><table><tr><th style="width:230px">PC networks (customer PCs)</th><td><input id="accpc" value="${esc(n.access.pc)}" placeholder="10.0.30.0/24, 10.0.31.0/24" style="width:100%"></td></tr>
+ <tr><th>Staff networks (console)</th><td><input id="accst" value="${esc(n.access.staff)}" placeholder="10.0.10.0/24" style="width:100%"></td></tr></table></div>
+ <p><button class="pri" id="accsave">Save</button></p>
+ <h3 style="font-size:15px;margin:22px 0 8px">Firewall between VLANs</h3><p class="muted" style="max-width:74ch;margin:0">Allow TCP ${n.port} from every PC VLAN and from the staff VLAN to this server, and nothing else. Nothing needs to connect from the server to the PCs, so the PC VLANs can be blocked from reaching the server's other ports. Standby servers also need TCP ${n.port} to the primary.</p>`;
+ const sb=$('#sbody');
+ sb.onchange=async e=>{const l=e.target.closest('[data-lbl]'),v=e.target.closest('[data-vlan]');
+  if(l){await act(()=>api('put','/networks/label',{subnet:l.dataset.lbl,label:l.value}),'Saved');await refreshMe()}
+  if(v){await act(()=>api('put','/networks/label',{subnet:v.dataset.vlan,vlan:v.value}),'Saved');await refreshMe()}};
+ const run=async(body)=>{$('#scanmsg').textContent='Scanning… this can take up to half a minute.';$('#scanout').innerHTML='';
+  try{const r=await api('post','/networks/scan',body);$('#scanmsg').textContent='';
+   $('#scanout').innerHTML=r.results.map(x=>`<div class="wrapx" style="margin-bottom:12px"><table><tr><th colspan="4">${esc(x.cidr)}: ${x.found.length} of ${x.scanned} addresses answered</th></tr><tr><th>Address</th><th>Name</th><th>Open ports</th><th>Cafe PC</th></tr>
+    ${x.found.map(f=>`<tr><td>${esc(f.ip)}</td><td class="muted">${esc(f.name)}</td><td class="muted">${esc(f.ports.join(', ')||'-')}</td><td>${f.pc?esc(f.pc):'<span class="muted">not a known PC</span>'}</td></tr>`).join('')||'<tr><td colspan="4" class="muted">Nothing answered.</td></tr>'}</table>
+    ${x.missing.length?`<p class="muted" style="margin:6px 8px">Known PCs in this subnet that did not answer: ${esc(x.missing.join(', '))} (they may be off, or firewalled against the probe ports).</p>`:''}</div>`).join('')}
+  catch(e){$('#scanmsg').textContent=e.message}};
+ sb.onclick=e=>{const b=e.target.closest('[data-scan]');if(b)run({cidr:b.dataset.scan})};
+ $('#scango').onclick=()=>{const v=$('#scanin').value.trim();if(!v)return;run(v.includes('/')?{cidr:v}:{vlan:v})};
+ $('#accsave').onclick=()=>act(()=>api('put','/networks/access',{pc:$('#accpc').value,staff:$('#accst').value}),'Saved')}
+async function renderPermissions(){
+ const r=await api('get','/permissions');const sp=me.role==='admin'?await api('get','/staff-pc'):{};
+ $('#sbody').innerHTML=`<p class="muted" style="max-width:72ch;margin:0 0 14px">What staff accounts may do on their own, without asking an admin. Admins can always do everything. Everything done is recorded in the audit log, and customers see a notice on their screen whenever staff watch, control or open files.</p>
+ <div class="wrapx"><table>${Object.entries(r.labels).map(([k,l])=>`<tr><td style="width:44px"><input type="checkbox" data-perm="${k}" ${r.perms[k]?'checked':''} style="width:auto"></td><td>Staff may ${esc(l)}</td></tr>`).join('')}</table></div>
+ ${me.role==='admin'?`<h3 style="margin:22px 0 6px">Staff desktop on Windows PCs</h3>
+ <p class="muted" style="max-width:72ch;margin:0 0 10px">Staff sign in on a PC with their normal console account (Setup > Operators) and nothing else. Behind the scenes the desktop runs as one Windows administrator account that exists on each customer PC. Enter its name and password here once; the installer creates it with the same password (<code>install-customer-pc.ps1 -StaffPassword</code>). The password is stored on the server and sent to a PC only after a staff sign-in succeeded.</p>
+ <form class="stack" id="spf" style="max-width:380px"><label>Windows account name<input name="user" value="${esc(sp.user)}" autocomplete="off"></label><label>Windows password<input name="password" type="password" autocomplete="new-password" placeholder="${sp.hasPass?'Saved (type to change)':'Not set yet'}"></label><button class="pri">Save</button></form>`:''}`;
+ const spf=$('#spf');if(spf)spf.onsubmit=e=>{e.preventDefault();const f=Object.fromEntries(new FormData(spf));act(()=>api('put','/staff-pc',f).then(()=>renderPermissions()),'Saved')};
+ $('#sbody').onchange=async e=>{const c=e.target.closest('[data-perm]');if(!c)return;await act(()=>api('put','/permissions',{[c.dataset.perm]:c.checked}),'Saved')}}
+/* ---------- files on a PC ---------- */
+async function openFiles(hostId){
+ const h=st.hosts.find(x=>x.id===hostId);if(!h||!h.online)return toast('That computer is offline');
+ let cur='';
+ $('#mbox').style.width='min(980px,100%)';
+ $('#mbox').innerHTML=`<div class="bar"><h3>Files on ${esc(h.name)}</h3><span class="grow"></span><button data-close>Close</button></div>
+  <div class="row" style="gap:6px;margin-bottom:8px"><button id="fup">Up</button><input id="fpath" style="flex:1" placeholder="Drive or folder, e.g. C:\\Users" spellcheck="false"><button id="fgo">Open</button><button id="fnew">New folder</button><label class="btn" style="cursor:pointer">Upload<input type="file" id="fupl" hidden></label></div>
+  <p class="muted" id="fmsg" style="margin:0 0 8px">Loading…</p><div class="wrapx" style="max-height:52vh;overflow:auto"><table id="ftab"></table></div>
+  <p class="muted" style="margin:8px 0 0">The customer sees a notice while you work here. Everything you do is in the audit log.</p>`;
+ $('#modal').classList.add('on');
+ const req=async(m,u,body,raw)=>{const r=await fetch('/api'+u,{method:m,headers:{Authorization:'Bearer '+token,...(body&&!raw?{'Content-Type':'application/json'}:{})},body:raw?body:(body?JSON.stringify(body):undefined)});if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.error||'Failed')}return r};
+ const sz=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(0)+' KB':n<1073741824?(n/1048576).toFixed(1)+' MB':(n/1073741824).toFixed(2)+' GB';
+ const join=(d,n)=>d?(d.endsWith('\\')||d.endsWith('/')?d+n:d+(d.includes('\\')?'\\':'/')+n):n;
+ let parent=null;
+ async function load(p){$('#fmsg').textContent='Loading…';
+  try{const r=await(await req('GET',`/hosts/${hostId}/fs/list?path=${encodeURIComponent(p)}`)).json();cur=r.path;parent=r.parent;$('#fpath').value=cur;$('#fmsg').textContent=r.truncated?'Showing the first 4000 items.':'';
+   $('#ftab').innerHTML='<tr><th>Name</th><th class="num">Size</th><th>Modified</th><th></th></tr>'+r.entries.map(f=>`<tr><td>${f.dir?'<button class="lnk" data-open="'+esc(f.name)+'">'+esc(f.name)+'</button>':esc(f.name)}</td><td class="num muted">${f.dir?'':sz(f.size)}</td><td class="muted">${f.mtime?new Date(f.mtime*1000).toLocaleString():''}</td><td style="white-space:nowrap">${f.dir?'':'<button data-dl="'+esc(f.name)+'">Download</button> <button data-imp="'+esc(f.name)+'" title="Copy this file to the server so any PC can open it as an app">To server</button> '}${cur?'<button data-ren="'+esc(f.name)+'">Rename</button> <button class="dng" data-del="'+esc(f.name)+'">Delete</button>':''}</td></tr>`).join('')||'<tr><td colspan="4" class="muted">Empty.</td></tr>'}
+  catch(e){$('#fmsg').textContent=e.message}}
+ $('#fup').onclick=()=>load(parent===null?'':parent);$('#fgo').onclick=()=>load($('#fpath').value.trim());$('#fpath').onkeydown=e=>{if(e.key==='Enter')load($('#fpath').value.trim())};
+ $('#fnew').onclick=()=>{if(!cur)return;const n=prompt('Folder name');if(n)req('POST',`/hosts/${hostId}/fs/op`,{op:'mkdir',path:join(cur,n)}).then(()=>load(cur)).catch(e=>toast(e.message))};
+ $('#fupl').onchange=async e=>{const f=e.target.files[0];if(!f||!cur){toast('Open a folder first');return}$('#fmsg').textContent='Uploading '+f.name+'…';
+  try{await req('POST',`/hosts/${hostId}/fs/upload?path=${encodeURIComponent(join(cur,f.name))}`,f,true);toast('Uploaded');load(cur)}catch(er){$('#fmsg').textContent=er.message}e.target.value=''};
+ $('#ftab').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.open!==undefined)return load(join(cur,b.dataset.open));
+  if(b.dataset.dl!==undefined){$('#fmsg').textContent='Starting download of '+b.dataset.dl+'…';try{const t=await(await req('POST',`/hosts/${hostId}/fs/ticket`,{path:join(cur,b.dataset.dl)})).json();const a=document.createElement('a');a.href='/api/dl/'+t.t;a.download=b.dataset.dl;document.body.appendChild(a);a.click();a.remove();$('#fmsg').textContent='Download started. Your browser shows the progress.'}catch(er){$('#fmsg').textContent=er.message}return}
+  if(b.dataset.imp!==undefined){try{await req('POST',`/hosts/${hostId}/fs/import`,{path:join(cur,b.dataset.imp)});toast('Copying to the server files in the background. See Setup > Apps > Files.')}catch(er){toast(er.message)}return}
+  if(b.dataset.del!==undefined){if(confirm('Delete '+b.dataset.del+' from '+h.name+'? Folders are deleted with everything in them.'))req('POST',`/hosts/${hostId}/fs/op`,{op:'delete',path:join(cur,b.dataset.del)}).then(()=>load(cur)).catch(er=>toast(er.message));return}
+  if(b.dataset.ren!==undefined){const n=prompt('New name',b.dataset.ren);if(n&&n!==b.dataset.ren)req('POST',`/hosts/${hostId}/fs/op`,{op:'rename',path:join(cur,b.dataset.ren),to:join(cur,n)}).then(()=>load(cur)).catch(er=>toast(er.message))}};
+ load('')}
+async function renderLancache(){
+ if(me.role!=='admin'){$('#sbody').innerHTML='<p class="muted">Only an administrator can change LanCache.</p>';return}
+ const c=await api('get','/lancache');
+ const stc=c.status?(c.status.working?'<span class="chip free">Working</span> The cache answers on its web and DNS sides.':`<span class="chip maintenance">Not answering</span> Web: ${c.status.web.ok?'ok':esc(String(c.status.web.status))}, DNS: ${c.status.dns.ok?'ok':esc(String(c.status.dns.answer))}`):'<span class="muted">Enter the cache machine\'s IP and save to check it.</span>';
+ $('#sbody').innerHTML=`<div class="bar"><h3>LanCache</h3><span class="muted">One shared download cache for the whole LAN (lancache.net)</span></div>
+ <p class="muted" style="max-width:78ch">A game or update is downloaded from Steam, Epic, Battle.net, Riot and others only once. After that every PC gets it from the cache at LAN speed. It is a separate service that runs in Docker on a Linux machine (can be this server). Here you choose how much disk to give it, and Cafe Manager prepares the files and checks that it works.</p>
+ <form class="stack" id="lcf" style="max-width:520px">
+  <label>How much space should the cache use? (GB)<input name="size_gb" type="number" min="10" step="10" value="${c.size_gb}" required></label>
+  <div class="row" style="gap:6px">${[250,500,1000,2000,4000].map(g=>`<button type="button" data-gb="${g}">${g>=1000?g/1000+' TB':g+' GB'}</button>`).join('')}</div>
+  <label>Cache folder on the cache machine<input name="dir" value="${esc(c.dir)}" required></label>
+  <p class="muted" style="margin:-4px 0 0">${c.freeGb===null?'This machine does not have that folder, so free space cannot be checked here. Make sure the disk on the cache machine has at least the size above free.':`Free space on this machine's disk for that folder: <b>${c.freeGb} GB</b>.`}</p>
+  <label>IP address of the cache machine<input name="ip" value="${esc(c.ip)}" placeholder="${esc((c.addresses[0]||{}).ip||c.addresses[0]||'192.168.1.20')}" required></label>
+  <p class="muted" style="margin:-4px 0 0">A fixed address on the PCs' network. This server's addresses: ${esc(c.addresses.map(a=>a.ip||a).join(', ')||'unknown')}.</p>
+  <label>Upstream DNS (for everything that is not cached)<input name="upstream" value="${esc(c.upstream)}"></label>
+  <label class="row" style="gap:8px"><input type="checkbox" name="enabled" ${c.enabled?'checked':''} style="width:auto"> Use LanCache in this cafe</label>
+  <button class="pri">Save</button></form>
+ <h3 style="margin:22px 0 6px">Status</h3><p>${stc}</p>
+ <h3 style="margin:22px 0 6px">Install on the cache machine</h3>
+ <ol class="muted" style="max-width:78ch;line-height:1.7"><li>Save the settings above, then download the three files below into one folder on the cache machine (a Linux PC or server with <b>Docker</b> installed).</li>
+ <li>Run <code>sudo sh install-lancache.sh</code>. It checks the free space, creates the folders and starts the cache.</li>
+ <li>Point the PCs at it: set the <b>DNS server</b> of your router or DHCP to <b>${esc(c.ip||'the cache IP')}</b> (best), or on each Windows PC run <code>install-customer-pc.ps1 -LancacheDns ${esc(c.ip||'IP')}</code> (Linux: <code>--lancache-dns</code>).</li>
+ <li>Come back here: the status should turn to Working. Start a game download on one PC; the second PC gets it from the cache.</li></ol>
+ <div class="row" style="gap:6px;flex-wrap:wrap"><button data-lcf="docker-compose.yml">Download docker-compose.yml</button><button data-lcf=".env">Download .env</button><button data-lcf="install-lancache.sh">Download install-lancache.sh</button><button data-lcf="refresh">Check status again</button></div>
+ <p class="muted" style="max-width:78ch;margin-top:14px">VLANs: the cache machine and the PCs only need to reach each other on TCP 80/443 and DNS port 53. Windows PCs on a different VLAN than the cache are fine if routing allows those ports. Games from stores that encrypt downloads on their own servers (for example some launchers) cannot be cached; LanCache lists the supported services on lancache.net. The cache never touches your server's data.</p>`;
+ const f=$('#lcf');
+ $('#sbody').onclick=async e=>{const g=e.target.closest('[data-gb]');if(g){f.elements.size_gb.value=g.dataset.gb;return}
+  const d=e.target.closest('[data-lcf]');if(!d)return;if(d.dataset.lcf==='refresh')return renderLancache();
+  const files=await act(()=>api('get','/lancache/files'));if(!files)return;
+  const map={'docker-compose.yml':files.compose,'.env':files.env,'install-lancache.sh':files.script};
+  const u=URL.createObjectURL(new Blob([map[d.dataset.lcf]],{type:'text/plain'}));const a=document.createElement('a');a.href=u;a.download=d.dataset.lcf;a.click();setTimeout(()=>URL.revokeObjectURL(u),3000)};
+ f.onsubmit=async e=>{e.preventDefault();const v=Object.fromEntries(new FormData(f));v.enabled=f.elements.enabled.checked;v.size_gb=+v.size_gb;
+  const r=await act(()=>api('put','/lancache',v),'Saved');if(r)renderLancache()};
+}
+async function renderCluster(){
+ const c=await api('get','/cluster');
+ $('#sbody').innerHTML=`<p class="muted" style="max-width:72ch;margin:0 0 14px">This server is the <b>${esc(c.role)}</b> (version ${esc(c.version)}). A standby replica keeps a copy of this server's database (refreshed every 20 seconds) and takes over when you promote it. Only one server may be primary at a time. If two run at once their data diverges.</p>
+ <div class="wrapx"><table><tr><th style="width:200px">Replication key</th><td><code id="rk">${esc(c.key)}</code> <button id="rkc">Copy</button> <button id="rkn">Make a new key</button></td></tr>
+ <tr><th>Add a replica</th><td class="muted">On the replica server run: <code>npm run cluster -- replica https://${esc((c.addresses[0]||{}).ip||'THIS-SERVER')}:${c.port} ${esc(c.key)}</code> then restart it. In a Proxmox container use <code>proxmox/create-lxc.sh --role replica</code>.</td></tr>
+ <tr><th>Replicas seen</th><td>${c.replicas.map(r=>`${esc(r.ip)}: last copy ${when(Math.floor(r.at/1000))}, ${(r.bytes/1024).toFixed(0)} KB`).join('<br>')||'<span class="muted">None have connected since this server started.</span>'}</td></tr></table></div>
+ <p class="muted" style="max-width:72ch;margin-top:14px">PCs: put every server in the PC's <code>server</code> setting, primary first, for example <code>https://10.0.10.5:3000, https://10.0.10.6:3000</code>. After three failed attempts a PC tries the next one.</p>`;
+ $('#rkc').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(c.key);toast('Copied')};
+ $('#rkn').onclick=async()=>{if(confirm('Make a new key? Existing replicas stop syncing until you give them the new key.')){await act(()=>api('post','/cluster/rotate-key'));renderCluster()}}}
+
+/* ---------- terms and conditions ---------- */
+async function renderTerms(){
+ const [s,log]=await Promise.all([api('get','/settings'),api('get','/terms-log?limit=40')]);
+ $('#sbody').innerHTML=`<form class="stack" id="tf" style="max-width:640px"><p class="muted" style="margin:0">Customers must tick "I accept" on the lock screen every time before they can sign in. Changing the text takes effect on the PCs straight away.</p>
+ <label class="row" style="gap:8px"><input type="checkbox" id="t_en" style="width:auto" ${s.terms_enabled==='1'?'checked':''}>Require customers to accept the terms before every login</label>
+ <div><label for="t_title">Title</label><input id="t_title" value="${esc(s.terms_title)}"></div>
+ <div><label for="t_text">Text</label><textarea id="t_text" rows="14" style="min-height:260px">${esc(s.terms_text)}</textarea></div>
+ <div class="row"><button class="pri">Save terms</button><span class="muted">Write your own rules here and have them checked by someone who knows your local law.</span></div></form>
+ <h3 style="font-size:15px;margin:24px 0 8px">Recent acceptances</h3><div class="wrapx"><table><tr><th>When</th><th>User</th><th>Computer</th><th>Version</th></tr>
+ ${log.map(x=>`<tr><td>${when(x.ts)}</td><td>${esc(x.username||'')}</td><td>${esc(x.host||'')}</td><td class="muted">${esc(x.version)}</td></tr>`).join('')||'<tr><td colspan="4" class="muted">Nobody has accepted yet.</td></tr>'}</table></div>`;
+ $('#tf').onsubmit=async e=>{e.preventDefault();await act(()=>api('put','/settings',{terms_enabled:$('#t_en').checked?'1':'0',terms_title:$('#t_title').value,terms_text:$('#t_text').value}),'Terms saved')}}
+
+/* ---------- wallpapers ---------- */
+const WPN={slate:'Slate',midnight:'Midnight',graphite:'Graphite',dusk:'Dusk',forest:'Forest',paper:'Paper (light)',aurora:'Aurora',sunset:'Sunset'};
+const WPC={slate:'linear-gradient(160deg,#2b3540,#161b21)',midnight:'linear-gradient(160deg,#16233d,#0a0f1a)',graphite:'linear-gradient(160deg,#3a3c40,#18191b)',dusk:'linear-gradient(160deg,#3a3358,#1b1626)',forest:'linear-gradient(160deg,#27483c,#0f1d18)',paper:'linear-gradient(160deg,#e6e9ee,#c4cad3)',aurora:'radial-gradient(500px 280px at 78% 8%,rgba(70,150,160,.55),transparent 70%),linear-gradient(160deg,#17283a,#0b1119)',sunset:'linear-gradient(160deg,#5a3a4a,#2a1d2b)'};
+function wpOptions(w,selected,withDefault){return(withDefault?`<option value="">Use the cafe wallpaper</option>`:'')+`<optgroup label="Built in">${w.presets.map(k=>`<option value="${k}" ${selected===k?'selected':''}>${WPN[k]||k}</option>`).join('')}</optgroup>`+(w.custom.length?`<optgroup label="Your pictures">${w.custom.map(c=>`<option value="custom:${c.id}" ${selected==='custom:'+c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</optgroup>`:'')}
+async function wpPreview(el,key){
+ const m=/^custom:(\d+)$/.exec(key||'');
+ if(m){el.style.background='#111';try{const w=await api('get','/wallpapers/'+m[1]);el.style.background=`#111 url("${w.data}") center/cover no-repeat`}catch(e){}}
+ else el.style.background=WPC[key]||WPC.slate}
+function shrinkWall(file,maxW=1920,maxH=1080){return new Promise((res,rej)=>{const r=new FileReader();r.onerror=()=>rej(new Error('Could not read the picture'));r.onload=()=>{const im=new Image();im.onerror=()=>rej(new Error('That file is not a picture'));
+ im.onload=()=>{const k=Math.min(1,maxW/im.width,maxH/im.height),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+  let q=.86,d=c.toDataURL('image/jpeg',q);while(d.length>1400000&&q>.4){q-=.1;d=c.toDataURL('image/jpeg',q)}res(d)};im.src=r.result};r.readAsDataURL(file)})}
+async function renderWallpapers(){
+ const [s,w]=await Promise.all([api('get','/settings'),api('get','/wallpapers')]);await loadLookups();
+ $('#sbody').innerHTML=`<div class="stack" style="max-width:760px"><p class="muted" style="margin:0">The wallpaper customers see on the lock screen and on their desktop. Pick a built-in one or upload your own picture (JPEG, PNG or WebP; large pictures are resized to fit a 1920 × 1080 screen).</p>
+ <div><label for="wp_main">Cafe wallpaper</label><div class="row"><select id="wp_main" style="max-width:300px">${wpOptions(w,s.wallpaper,false)}</select><button class="pri" id="wp_save">Apply to all PCs</button></div></div>
+ <div id="wp_prev" style="height:200px;border-radius:10px;border:1px solid var(--line)"></div>
+ <div class="row"><input type="file" id="wp_file" accept="image/png,image/jpeg,image/webp" style="max-width:320px"><input id="wp_name" placeholder="Name (optional)" style="max-width:200px"><button id="wp_up">Upload picture</button></div><div id="wp_err" style="color:var(--bad)"></div>
+ ${w.custom.length?`<h3 style="font-size:15px;margin:12px 0 4px">Your pictures</h3><div class="wrapx"><table><tr><th>Name</th><th class="num">Size</th><th></th></tr>${w.custom.map(c=>`<tr><td>${esc(c.name)}</td><td class="num">${Math.round(c.size*.75/1024)} KB</td><td><button class="dng" data-wpdel="${c.id}">Delete</button></td></tr>`).join('')}</table></div>`:''}
+ <h3 style="font-size:15px;margin:12px 0 4px">Per computer</h3><p class="muted" style="margin:0 0 6px">Give one PC its own wallpaper, or leave it on the cafe wallpaper.</p>
+ <div class="wrapx"><table><tr><th>Computer</th><th>Wallpaper</th></tr>${st.hosts.map(h=>`<tr><td>${esc(h.name)}</td><td><select data-wph="${h.id}" style="max-width:260px">${wpOptions(w,h.wallpaper||'',true)}</select></td></tr>`).join('')||'<tr><td colspan="2" class="muted">No computers yet.</td></tr>'}</table></div></div>`;
+ const prev=$('#wp_prev');wpPreview(prev,s.wallpaper);
+ $('#wp_main').onchange=e=>wpPreview(prev,e.target.value);
+ $('#wp_save').onclick=()=>act(()=>api('put','/settings',{wallpaper:$('#wp_main').value}),'Wallpaper applied');
+ $('#wp_up').onclick=async()=>{const f=$('#wp_file').files[0];$('#wp_err').textContent='';if(!f)return $('#wp_err').textContent='Choose a picture first';
+  try{const data=await shrinkWall(f);const r=await api('post','/wallpapers',{name:$('#wp_name').value||f.name.replace(/\.[^.]+$/,''),data});toast('Uploaded');await api('put','/settings',{wallpaper:'custom:'+r.id});renderWallpapers()}catch(er){$('#wp_err').textContent=er.message}};
+ $('#sbody').onclick=async e=>{const d=e.target.closest('[data-wpdel]');if(!d)return;if(!confirm('Delete this picture? PCs using it go back to Slate.'))return;await act(()=>api('delete','/wallpapers/'+d.dataset.wpdel),'Deleted');renderWallpapers()};
+ $('#sbody').onchange=async e=>{const h=e.target.closest('[data-wph]');if(h)await act(()=>api('put','/hosts/'+h.dataset.wph,{wallpaper:h.value}),'Saved')};
+}
+
+if(token)boot();
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>

@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Support</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'">
+<link rel="stylesheet" href="shared.css">
+<style>body{display:flex;align-items:center;gap:12px;padding:0 16px;background:#15181b;border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.45)}
+.c{border-left-color:var(--danger)}
+.d{flex:none;width:10px;height:10px;border-radius:50%;background:var(--warn);box-shadow:0 0 0 0 rgba(217,164,65,.6);animation:p 1.6s infinite}.c .d{background:var(--danger);box-shadow:0 0 0 0 rgba(224,108,102,.6)}
+@keyframes p{70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}@media(prefers-reduced-motion:reduce){.d{animation:none}}
+b{display:block;font-size:14px;font-weight:600}span.s{display:block;color:var(--muted);font-size:12px;margin-top:1px}</style></head><body>
+<span class="d"></span><div><b id="t"></b><span class="s" id="s"></span></div>
+<script>const q=new URLSearchParams(location.search),m=q.get('mode'),by=q.get('by')||'Staff';
+document.body.className=m==='control'?'c':'';
+const what={view:'is viewing this screen',control:'is controlling this computer',files:'is browsing files on this computer'}[m]||'is working on this computer';
+document.getElementById('t').textContent=by+' '+what;
+document.getElementById('s').textContent={view:'Support session. Your screen is visible to staff.',control:'Support session. Please do not use the mouse or keyboard.',files:'Support session. Files on this computer are being accessed.'}[m]||'';</script></body></html>
