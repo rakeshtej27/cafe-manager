@@ -24,6 +24,18 @@ const api = async (m, p, b) => {
   const probe = io(base + '/client'); await new Promise((ok) => probe.on('connect', ok));
   const noKey = await new Promise((ok) => probe.emit('hello', { name: 'PC-EVIL' }, ok)); assert(noKey.error, 'enrollment without key is refused');
   const hello = await new Promise((ok) => pc.emit('hello', { name: 'PC-01', enrollKey: key }, ok)); assert(hello.ok && hello.token, 'enrolls with key and receives a secret');
+  assert.equal(hello.orderTheme, 'premium-dark', 'new cafe defaults to the premium dark ordering theme');
+  const brandUpdate = new Promise((ok) => pc.once('shop:settings', ok));
+  r = await api('put', '/settings', { cafe_name: 'Northstar Cafe', order_theme: 'fresh-bright' });
+  assert.equal(r.cafe_name, 'Northstar Cafe', 'cafe name is saved');
+  assert.equal(r.order_theme, 'fresh-bright', 'ordering theme is saved');
+  const pushedBrand = await brandUpdate;
+  assert.equal(pushedBrand.cafeName, 'Northstar Cafe', 'cafe name is pushed to connected PCs');
+  assert.equal(pushedBrand.orderTheme, 'fresh-bright', 'theme is pushed to connected PCs live');
+  r = await api('put', '/settings', { order_theme: 'unknown-theme' });
+  assert.equal(r.status, 400, 'unknown ordering themes are rejected');
+  r = await api('put', '/settings', { cafe_name: '   ' });
+  assert.equal(r.status, 400, 'empty cafe names are rejected');
   const imp = io(base + '/client'); await new Promise((ok) => imp.on('connect', ok));
   const stolen = await new Promise((ok) => imp.emit('hello', { name: 'PC-01', enrollKey: key }, ok)); assert(stolen.error, 'enrolled PC name cannot be taken over with only the enroll key');
   const imp2 = io(base + '/client'); await new Promise((ok) => imp2.on('connect', ok));
