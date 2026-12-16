@@ -167,12 +167,22 @@ function renderOrders(){
  const box=$('#orders');if(!box)return;const os=st.orders||[];setAlarm(os.length>0);
  const silent=os.length&&!muted&&(!ac||ac.state!=='running');
  box.innerHTML=(silent?'<div class="snd" data-snd>Click here to enable the order sound</div>':'')
-  +os.map(o=>`<div class="order"><div class="grow"><b>New order · ${esc((st.hosts.find(h=>h.id===o.hostId)||{}).name||'PC')}</b><div>${o.lines.map(l=>`${l.qty}× ${esc(l.name)}`).join(', ')}</div><b>${cur(o.total)}</b></div><button class="pri" data-oa="acc" data-id="${o.id}">Accept</button><button data-oa="rej" data-id="${o.id}">Decline</button></div>`).join('')}
-$('#orders').addEventListener('click',async e=>{
+  +os.map(o=>{
+   const host=esc((st.hosts.find(h=>h.id===o.hostId)||{}).name||'PC');
+   const topup=o.kind==='topup',upi=topup||o.paymentMethod==='upi';
+   const heading=topup?'Wallet recharge':upi?'Food order · UPI payment':'New food order';
+   const detail=topup?`${esc(o.userName||'Customer')} · Verify the UPI transaction before crediting`:o.lines.map(l=>`${l.qty}× ${esc(l.name)}`).join(', ')+(upi?' · Verify UPI transaction before accepting':'');
+   const amount=topup?o.amount:o.total;
+   return `<div class="order"><div class="grow"><b>${heading} · ${host}</b><div>${detail}</div><b>${cur(amount)}</b></div><button class="pri" data-oa="acc" data-id="${o.id}">${topup?'Verify & credit':upi?'Verify & accept':'Accept'}</button><button data-oa="rej" data-id="${o.id}">Decline</button></div>`;
+  }).join('')}
+$('#orders').onclick=async e=>{
  if(e.target.closest('[data-snd]')){audio();return renderOrders()}
- const b=e.target.closest('[data-oa]');if(!b)return;b.disabled=true;
- const r=await act(()=>api('post',`/orders/${b.dataset.id}/${b.dataset.oa==='acc'?'accept':'reject'}`,{}),b.dataset.oa==='acc'?'Order accepted':'Order declined');
- if(!r)b.disabled=false});
+ const b=e.target.closest('[data-oa]');if(!b)return;
+ if(b.dataset.oa==='acc'&&!confirm('Confirm that the UPI payment is visible and successful in your payment app before accepting this request.'))return;
+ b.disabled=true;
+ const r=await act(()=>api('post',`/orders/${b.dataset.id}/${b.dataset.oa==='acc'?'accept':'reject'}`,{}),b.dataset.oa==='acc'?'Payment verified and request accepted':'Request declined');
+ if(!r)b.disabled=false
+};
 
 /* ---------- computers ---------- */
 let tickT=null;

@@ -79,7 +79,7 @@ const DEFAULT_TERMS = `1. Use this computer lawfully. Illegal downloads, hacking
 7. Staff may end a session or refuse service if these rules are broken. Fees paid are not refunded in that case.`;
 
 const DEFAULT_SETTINGS = {
-  currency: '$', cafe_name: 'My Internet Cafe', grace_seconds: '60', require_shift: '1',
+  currency: '₹', upi_id: '', cafe_name: 'My Internet Cafe', grace_seconds: '60', require_shift: '1',
   allow_guest_login: '0', min_session_balance: '0.10', idle_logout_minutes: '0',
   host_autoregister: '1', enroll_key: '', wallpaper: 'aurora',
   bill_name: '', bill_address: '', bill_phone: '', bill_gstin: '', bill_footer: 'Thank you! Visit again.', bill_prefix: 'INV-', bill_paper: '80mm',

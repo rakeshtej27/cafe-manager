@@ -351,7 +351,7 @@ function makeSale({ op, userId, hostId, items, method }) {
     lines.push({ p, q });
   }
   const total = r2(lines.reduce((a, l) => a + l.p.price * l.q, 0));
-  const pay = ['cash', 'card', 'balance'].includes(method) ? method : 'cash';
+  const pay = ['cash', 'card', 'balance', 'upi'].includes(method) ? method : 'cash';
   if (pay === 'balance') {
     const u = userId && engine.userRow(userId); if (!u) bad('Choose a user to charge');
     if (u.balance < total && !u.allow_negative) bad('Balance too low');
@@ -393,10 +393,21 @@ route('post', '/invoices/:id/refund', { admin: true }, (req) => {
 
 /* client orders (customer requests from lock-screen client) */
 route('post', '/orders/:id/accept', (req) => {
-  const o = engine.orders.get(+req.params.id); if (!o) bad('Order not found', 404);
-  const method = o.userId ? 'balance' : 'cash';
+  const o = engine.orders.get(+req.params.id); if (!o) bad('Payment request not found', 404);
+  if (o.kind === 'topup') {
+    needShift(req.op);
+    const u = o.userId && engine.userRow(o.userId);
+    if (!u || u.disabled) bad('Customer account is unavailable', 404);
+    engine.adjust(o.userId, { amount: o.amount, type: 'deposit', method: 'upi', note: `Verified UPI recharge from ${(engine.hostRow(o.hostId) || {}).name || 'customer PC'}`, operatorId: req.op.id });
+    engine.orders.delete(o.id);
+    audit(req.op.username, 'user.upi-deposit', { userId: o.userId, amount: o.amount, requestId: o.id });
+    engine.emitHost(o.hostId, 'toast', { text: `UPI payment verified. ${o.amount.toFixed(2)} added to your account.` });
+    engine.changed();
+    return { ok: true, balance: r2(engine.userRow(o.userId).balance) };
+  }
+  const method = o.paymentMethod === 'upi' ? 'upi' : (o.userId ? 'balance' : 'cash');
   const r = makeSale({ op: req.op, userId: o.userId, hostId: o.hostId, items: o.lines.map((l) => ({ productId: l.productId, qty: l.qty })), method: req.body.method || method });
-  engine.orders.delete(o.id); engine.emitHost(o.hostId, 'toast', { text: 'Your order was accepted' });
+  engine.orders.delete(o.id); engine.emitHost(o.hostId, 'toast', { text: o.paymentMethod === 'upi' ? 'UPI payment verified. Your order was accepted.' : 'Your order was accepted' });
   engine.changed(); return r;
 });
 route('post', '/orders/:id/reject', (req) => {
