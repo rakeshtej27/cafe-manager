@@ -316,9 +316,46 @@ async function renderSetup(){
  await loadLookups();
  $('#sbody').innerHTML=`<div class="bar"><h3>${setupTab}</h3><span class="grow"></span>${setupTab==='Computers'?'':`<button class="pri" data-s="new">Add</button>`}</div><div class="wrapx"><table><tr>${c.cols.map(x=>`<th>${x[1]}</th>`).join('')}<th></th></tr>${rows.map(r=>`<tr>${c.cols.map(([k,,f])=>`<td>${f==='img'?(r[k]?`<img class="thumb" alt="" src="${r[k]}">`:'<span class="thumb"></span>'):f==='$'?cur(r[k]):typeof r[k]==='boolean'||(k.match(/enabled|disabled|allow_/)&&(r[k]===0||r[k]===1))?(r[k]?'Yes':'No'):esc(r[k]??'')}</td>`).join('')}<td><div class="row"><button data-s="edit" data-id="${r.id}">Edit</button>${c.noDel?'':`<button class="dng" data-s="del" data-id="${r.id}">Delete</button>`}</div></td></tr>`).join('')}</table></div>`}
 async function renderAdmin(){
- main.innerHTML=`<div class="bar" id="stabs">${[...Object.keys(SETUP),'Billing','Terms','Wallpapers','Network','LanCache','Permissions','Cluster','Settings','Audit log'].map(t=>`<button class="${t===setupTab?'pri':''}" data-st="${t}">${t}</button>`).join('')}</div><div id="sbody"></div>`;
- if(setupTab==='Settings'){const s=await api('get','/settings');
-  $('#sbody').innerHTML=`<form class="stack" id="sf" style="max-width:480px">${Object.entries(s).filter(([k])=>!/^(bill_|tax_|terms_|repl_key$|staff_pc_|lancache_|library_dirs|network_|staff_perms$|allow_|wallpaper$|currency$)/.test(k)).map(([k,v])=>`<div><label for="s_${k}">${k.replace(/_/g,' ')}</label><input id="s_${k}" value="${esc(v)}"></div>`).join('')}<button class="pri">Save settings</button><button type="button" id="bk">Back up database now</button></form>
+ main.innerHTML=`<div class="bar" id="stabs">${[...Object.keys(SETUP),'Brand & ordering','Billing','Terms','Wallpapers','Network','LanCache','Permissions','Cluster','Settings','Audit log'].map(t=>`<button class="${t===setupTab?'pri':''}" data-st="${t}">${t}</button>`).join('')}</div><div id="sbody"></div>`;
+ if(setupTab==='Brand & ordering'){
+  const s=await api('get','/settings');
+  const selected=s.order_theme==='fresh-bright'?'fresh-bright':'premium-dark';
+  $('#sbody').innerHTML=[
+   '<div class="stack" style="max-width:760px">',
+   '<div><h3>Customer ordering page</h3><p class="muted">Choose the look customers see when they order food or add money. Saved changes update connected customer PCs immediately.</p></div>',
+   '<form class="stack" id="brandf">',
+   '<div><label for="brandName">Cafe name</label><input id="brandName" maxlength="60" required value="'+esc(s.cafe_name||'')+'"><small class="muted">This name appears in the customer ordering header and UPI payment request.</small></div>',
+   '<div><b>Choose a theme</b><div class="cards" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-top:8px">',
+   '<label style="display:block;border:2px solid '+(selected==='premium-dark'?'var(--accent)':'var(--line)')+';border-radius:12px;padding:12px;background:#10131a;color:#f8fafc;cursor:pointer">',
+   '<input type="radio" name="brandTheme" value="premium-dark" '+(selected==='premium-dark'?'checked':'')+' style="width:auto">',
+   '<b style="display:block;margin:8px 0">Premium dark</b>',
+   '<div style="height:88px;border-radius:8px;background:#171b24;border:1px solid #393f4e;padding:10px"><div style="height:8px;width:38%;background:#d6ad70;border-radius:8px"></div><div style="display:flex;gap:7px;margin-top:12px"><i style="height:42px;flex:1;background:#242936;border-radius:6px"></i><i style="height:42px;flex:1;background:#242936;border-radius:6px"></i></div></div>',
+   '<small style="display:block;margin-top:8px;color:#a9aab5">Charcoal surfaces, warm gold highlights and a polished premium feel.</small></label>',
+   '<label style="display:block;border:2px solid '+(selected==='fresh-bright'?'var(--accent)':'var(--line)')+';border-radius:12px;padding:12px;background:#fff;color:#172033;cursor:pointer">',
+   '<input type="radio" name="brandTheme" value="fresh-bright" '+(selected==='fresh-bright'?'checked':'')+' style="width:auto">',
+   '<b style="display:block;margin:8px 0">Fresh and bright</b>',
+   '<div style="height:88px;border-radius:8px;background:#f7f9fc;border:1px solid #e2e8f0;padding:10px"><div style="height:8px;width:38%;background:#ea580c;border-radius:8px"></div><div style="display:flex;gap:7px;margin-top:12px"><i style="height:42px;flex:1;background:#fff;border:1px solid #e2e8f0;border-radius:6px"></i><i style="height:42px;flex:1;background:#fff;border:1px solid #e2e8f0;border-radius:6px"></i></div></div>',
+   '<small style="display:block;margin-top:8px;color:#64748b">Light surfaces, crisp cards and a lively orange accent.</small></label>',
+   '</div></div>',
+   '<div class="row"><button class="pri">Save branding</button></div><div id="brandError" style="color:var(--bad)"></div></form></div>'
+  ].join('');
+  $('#brandf').onsubmit=async e=>{
+   e.preventDefault();
+   const cafe_name=$('#brandName').value.trim();
+   const choice=document.querySelector('input[name="brandTheme"]:checked');
+   if(!cafe_name){$('#brandError').textContent='Enter a cafe name.';return}
+   if(!choice){$('#brandError').textContent='Choose a theme.';return}
+   try{
+    await api('put','/settings',{cafe_name,order_theme:choice.value});
+    await refreshMe();
+    $('#nav h2').textContent=cafe_name;
+    toast('Cafe branding saved');
+    renderAdmin();
+   }catch(er){$('#brandError').textContent=er.message}
+  };
+ }
+ else if(setupTab==='Settings'){const s=await api('get','/settings');
+  $('#sbody').innerHTML=`<form class="stack" id="sf" style="max-width:480px">${Object.entries(s).filter(([k])=>!/^(cafe_name$|order_theme$|bill_|tax_|terms_|repl_key$|staff_pc_|lancache_|library_dirs|network_|staff_perms$|allow_|wallpaper$|currency$)/.test(k)).map(([k,v])=>`<div><label for="s_${k}">${k.replace(/_/g,' ')}</label><input id="s_${k}" value="${esc(v)}"></div>`).join('')}<button class="pri">Save settings</button><button type="button" id="bk">Back up database now</button></form>
   <p class="muted">require shift: 1 or 0 · grace seconds: how long a disconnected PC keeps its session · host autoregister: 1 lets new PCs add themselves, but they must present the enroll key. Idle logout minutes: 0 disables it.</p>`;
   $('#bk').onclick=()=>act(async()=>{const r=await api('post','/backup');toast('Saved '+r.file)});
   $('#sf').onsubmit=async e=>{e.preventDefault();const b={};Object.keys(s).filter(k=>$('#s_'+k)).forEach(k=>b[k]=$('#s_'+k).value);await act(()=>api('put','/settings',b),'Saved');await refreshMe()}}
