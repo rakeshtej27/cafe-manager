@@ -35,22 +35,105 @@
 .row small{display:block;color:var(--muted);font-size:12px}
 .menu .end{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-top:1px solid var(--line);color:var(--muted)}
 .empty{padding:20px 12px;color:var(--muted)}
-.drawer{position:fixed;z-index:5;right:0;top:0;bottom:var(--bar);width:420px;display:none;flex-direction:column;background:var(--panel);border-left:1px solid var(--line)}
-.drawer.on{display:flex}
-.drawer header{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 14px}
-.drawer h2{margin:0;font-size:18px;font-weight:600}
-.items{flex:1;overflow:auto;padding:0 8px}
-.item{display:flex;align-items:center;gap:14px;padding:10px 12px;border-radius:var(--r)}
-.item+.item{border-top:1px solid var(--line)}
-.item.out{opacity:.5}
-.pic{width:60px;height:60px;border-radius:10px;object-fit:cover;background:var(--raised);flex:none;display:grid;place-items:center;font-weight:600;font-size:22px;color:var(--muted)}
-.item .nm{flex:1;min-width:0}.item .nm b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.item .nm span{color:var(--muted);font-size:13px}
-.step{display:flex;align-items:center;gap:2px}
-.step button{width:32px;height:32px;border-radius:var(--r);border:1px solid var(--line);background:var(--raised);font-size:18px;line-height:1}
-.step button:hover{background:var(--hover)}.step b{min-width:28px;text-align:center}
-.drawer footer{padding:16px 20px 20px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:12px}
-.sum{display:flex;justify-content:space-between;font-size:16px}.sum b{font-weight:600}
-.hint{margin:0;color:var(--muted);font-size:13px}
+.checkout{position:fixed;z-index:7;inset:0;display:none;flex-direction:column;overflow:auto;background:#111714;color:#f3f0e8}
+.checkout.on{display:flex;animation:shopIn .18s ease-out}
+@keyframes shopIn{from{opacity:.65;transform:translateY(8px)}to{opacity:1;transform:none}}
+.checkout-top{height:72px;flex:none;display:flex;align-items:center;gap:16px;padding:0 clamp(20px,4vw,64px);border-bottom:1px solid #303a34;background:#151d18}
+.shop-brand{display:flex;align-items:center;gap:11px;min-width:0}
+.shop-mark{width:36px;height:36px;border:1px solid #5a715e;border-radius:11px;display:grid;place-items:center;color:#d7e5cc;font:700 15px Georgia,serif;letter-spacing:-1px}
+.shop-brand b{display:block;font-size:14px;letter-spacing:.02em}.shop-brand span{display:block;color:#a5b1a4;font-size:11px;letter-spacing:.13em;text-transform:uppercase}
+.shop-session{margin-left:auto;color:#b8c3b5;font-size:12px;text-align:right;line-height:1.5}
+.shop-close{width:38px;height:38px;border:1px solid #3b4840;border-radius:50%;background:transparent;color:#dce4d8;font-size:20px}
+.shop-close:hover{background:#28332b}
+.shop-intro{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;padding:34px clamp(20px,6vw,88px) 22px}
+.shop-kicker{color:#aab8a8;font-size:11px;letter-spacing:.17em;text-transform:uppercase}
+.shop-intro h1{margin:7px 0 0;font:500 clamp(28px,3.1vw,42px)/1.08 Georgia,'Times New Roman',serif;letter-spacing:-.035em;color:#f3f0e8}
+.shop-intro p{margin:9px 0 0;color:#aeb8ad;font-size:13px}
+.shop-balance{padding:12px 16px;border:1px solid #3a4a3d;border-radius:12px;background:#19231c;min-width:172px}
+.shop-balance span{display:block;color:#aeb8ad;font-size:11px;letter-spacing:.11em;text-transform:uppercase}
+.shop-balance b{display:block;margin-top:3px;font-size:20px;font-weight:600;color:#f1f0e7;font-variant-numeric:tabular-nums}
+.shop-tabs{display:flex;gap:6px;padding:0 clamp(20px,6vw,88px);border-bottom:1px solid #303a34}
+.shop-tabs button{position:relative;padding:15px 20px 16px;border:0;border-bottom:2px solid transparent;background:none;color:#9eaa9e;font-size:13px}
+.shop-tabs button span{margin-right:10px;color:#788879;font-size:10px;letter-spacing:.1em}
+.shop-tabs button.active{border-bottom-color:#c5d2a6;color:#f2f0e7}
+.shop-tabs button:hover{color:#fff}
+.shop-body{width:min(1320px,100%);margin:0 auto;padding:30px clamp(20px,6vw,88px) 48px;flex:1}
+.wallet-layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(280px,.8fr);gap:22px;align-items:stretch}
+.wallet-card{padding:clamp(22px,3vw,38px);border:1px solid #38473b;border-radius:17px;background:#19231c}
+.wallet-card h2,.food-heading h2,.payment-copy h2{margin:0;font:500 26px Georgia,'Times New Roman',serif;color:#f4f0e6;letter-spacing:-.025em}
+.wallet-card p,.food-heading p{margin:8px 0 0;color:#aeb9ad;font-size:13px;line-height:1.6}
+.balance-big{margin:25px 0 22px;padding-bottom:22px;border-bottom:1px solid #354239}
+.balance-big span{display:block;color:#aab6a8;font-size:11px;letter-spacing:.13em;text-transform:uppercase}
+.balance-big b{display:block;margin-top:6px;font-size:34px;letter-spacing:-.035em;font-weight:600;font-variant-numeric:tabular-nums}
+.amount-label{display:block;margin:0 0 10px;color:#c8d1c4;font-size:12px}
+.amount-pills{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:18px}
+.amount-pills button{min-width:76px;padding:10px 15px;border:1px solid #455548;border-radius:9px;background:#202e24;color:#e6ebde;font-weight:600;font-variant-numeric:tabular-nums}
+.amount-pills button.active,.amount-pills button:hover{border-color:#c4d2a5;background:#2a3d2d;color:#fff}
+.custom-amount{width:100%;height:46px;padding:0 13px;border:1px solid #49564c;border-radius:9px;background:#101813;color:#f6f2e8;font-size:15px;font-variant-numeric:tabular-nums;outline:none}
+.custom-amount:focus{border-color:#c4d2a5;box-shadow:0 0 0 3px #c4d2a51c}
+.shop-action{width:100%;min-height:48px;margin-top:17px;padding:0 18px;border:1px solid #d3ddb6;border-radius:10px;background:#d3ddb6;color:#172218;font-weight:700;letter-spacing:.01em}
+.shop-action:hover{background:#e2e9cb}
+.shop-action:disabled{opacity:.4;cursor:not-allowed}
+.shop-note{margin:12px 0 0!important;color:#93a195!important;font-size:11px!important;line-height:1.55}
+.wallet-aside{display:flex;flex-direction:column;justify-content:space-between;gap:20px;padding:27px;border:1px solid #364239;border-radius:17px;background:#141c17}
+.aside-eyebrow{color:#b2c1a7;font-size:10px;letter-spacing:.16em;text-transform:uppercase}
+.aside-title{margin:9px 0 0;font:500 22px/1.18 Georgia,'Times New Roman',serif;color:#f0eee5}
+.aside-copy{margin:10px 0 0;color:#9eaa9f;font-size:12px;line-height:1.7}
+.aside-list{display:grid;gap:13px;margin-top:24px}
+.aside-list div{display:flex;gap:10px;align-items:flex-start;color:#c7d0c5;font-size:12px}
+.aside-list i{display:grid;place-items:center;width:20px;height:20px;flex:none;border:1px solid #566953;border-radius:50%;font-style:normal;color:#d5e3c4;font-size:10px}
+.food-layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:22px;align-items:start}
+.food-heading{margin-bottom:20px}
+.product-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:13px}
+.product-card{min-width:0;padding:13px;border:1px solid #344239;border-radius:14px;background:#18211b;transition:border-color .15s,transform .15s}
+.product-card:hover{border-color:#65785f;transform:translateY(-2px)}
+.product-card.sold{opacity:.48}
+.product-image{width:100%;height:126px;display:grid;place-items:center;overflow:hidden;border-radius:9px;background:#253228;color:#cfdbc5;font:500 36px Georgia,serif}
+.product-image img{width:100%;height:100%;object-fit:cover}
+.product-meta{display:flex;align-items:flex-start;gap:10px;margin:12px 0 11px}
+.product-meta div{min-width:0;flex:1}
+.product-meta b{display:block;overflow:hidden;color:#f2efe7;font-size:13px;font-weight:600;text-overflow:ellipsis;white-space:nowrap}
+.product-meta span{display:block;margin-top:4px;color:#a9b4a8;font-size:12px}
+.product-add{width:100%;height:36px;border:1px solid #50624f;border-radius:8px;background:#243328;color:#e1e9d7;font-size:12px;font-weight:600}
+.product-add:hover{background:#304535}
+.product-add:disabled{opacity:.5;cursor:not-allowed}
+.cart-card{position:sticky;top:16px;padding:20px;border:1px solid #3b493e;border-radius:15px;background:#19231c}
+.cart-title{display:flex;align-items:center;justify-content:space-between;padding-bottom:15px;border-bottom:1px solid #354239}
+.cart-title h3{margin:0;font:500 21px Georgia,serif;color:#f3f0e8}
+.cart-title span{color:#a7b2a6;font-size:11px}
+.cart-lines{display:grid;gap:12px;padding:16px 0;max-height:320px;overflow:auto}
+.cart-line{display:flex;justify-content:space-between;gap:10px;color:#dfe4d9;font-size:12px}
+.cart-line small{display:block;margin-top:3px;color:#9eaa9e}
+.cart-line strong{font-weight:600;font-variant-numeric:tabular-nums}
+.cart-empty{padding:17px 0;color:#95a196;font-size:12px;line-height:1.6}
+.cart-total{display:flex;justify-content:space-between;align-items:center;padding-top:14px;border-top:1px solid #354239;color:#c3cdc0;font-size:13px}
+.cart-total b{color:#fff;font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+.payment-screen{width:100%;max-width:1080px;margin:0 auto;padding:20px 0 48px}
+.pay-back{border:0;background:none;color:#b1bea9;padding:6px 0 18px;font-size:12px}
+.pay-back:hover{color:#fff}
+.payment-layout{display:grid;grid-template-columns:minmax(280px,.9fr) minmax(320px,1.1fr);gap:24px;align-items:stretch}
+.payment-copy{padding:32px;border:1px solid #37443a;border-radius:17px;background:#19231c}
+.payment-copy p{color:#aeb9ae;font-size:13px;line-height:1.7}
+.payment-amount{margin:25px 0 8px;color:#f3f0e8;font-size:38px;font-weight:600;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.payee{overflow-wrap:anywhere;color:#cfdbca;font-size:12px}
+.payment-steps{display:grid;gap:11px;margin:22px 0 0;padding:17px 0 0;border-top:1px solid #354239}
+.payment-steps div{display:flex;gap:10px;color:#bec8bc;font-size:12px;line-height:1.55}
+.payment-steps b{color:#d8e4c8}
+.qr-panel{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px 22px;border:1px solid #cfc9ba;border-radius:17px;background:#f0ede4;color:#1e271f;text-align:center}
+.qr-panel h3{margin:0;font:500 22px Georgia,serif}
+.qr-panel p{margin:7px 0 17px;color:#646c60;font-size:11px}
+.qr-code{width:min(290px,100%);min-height:240px;display:grid;place-items:center;padding:13px;border:1px solid #e0dbce;border-radius:12px;background:white}
+.qr-code svg{display:block;width:100%;height:auto;max-width:260px}
+.qr-error{max-width:280px;color:#8b3c35;font-size:12px;line-height:1.6}
+.upi-open{margin-top:16px;color:#334c39;text-decoration:underline;text-underline-offset:3px;font-size:12px}
+.pay-status{margin:18px 0 0;padding:12px 14px;border:1px solid #485847;border-radius:9px;background:#202e24;color:#dbe7d0;font-size:12px;line-height:1.5}
+.pay-confirm{width:100%;min-height:46px;margin-top:12px;border:1px solid #d3ddb6;border-radius:9px;background:#d3ddb6;color:#172218;font-weight:700}
+.pay-confirm:disabled{opacity:.55}
+.shop-muted{color:#99a79a;font-size:11px;line-height:1.55}
+@media(max-width:900px){.food-layout{grid-template-columns:minmax(0,1fr) 290px}.wallet-layout{grid-template-columns:1fr 290px}.shop-body{padding-top:24px}}
+@media(max-width:700px){.checkout-top{height:62px;padding:0 17px}.shop-session{display:none}.shop-intro{align-items:flex-start;flex-direction:column;padding:25px 20px 18px}.shop-balance{width:100%}.shop-tabs{padding:0 14px}.shop-tabs button{padding:13px 11px}.shop-body{padding:20px 16px 34px}.wallet-layout,.food-layout,.payment-layout{grid-template-columns:1fr}.wallet-aside{display:none}.cart-card{position:static}.product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.product-image{height:100px}.payment-screen{padding-top:6px}.payment-copy{padding:23px}.qr-panel{padding:22px 14px}}
+@media(max-width:420px){.product-grid{grid-template-columns:1fr 1fr;gap:8px}.product-card{padding:9px}.product-image{height:86px}.product-meta{gap:5px}.product-meta b{font-size:12px}.shop-tabs button{font-size:12px}.amount-pills button{min-width:66px;padding:9px 11px}}
+@media(prefers-reduced-motion:reduce){.checkout.on{animation:none}.product-card{transition:none}}
 .toast{position:fixed;z-index:8;left:50%;bottom:calc(var(--bar) + 18px);transform:translateX(-50%);max-width:480px;padding:12px 18px;border-radius:var(--r);background:var(--raised);border:1px solid var(--line);display:none}
 </style></head><body>
 <div class="wall" id="wall"></div>
@@ -62,11 +145,84 @@
   <div class="end"><span class="seg" id="sizes" role="group" aria-label="Icon size"><button data-sz="s">Small</button><button data-sz="m">Medium</button><button data-sz="l">Large</button></span><span id="mwho" class="muted"></span><button class="btn quiet danger" id="mout">Sign out</button></div>
 </section>
 
-<aside class="drawer" id="shop" aria-label="Order food and drinks">
-  <header><h2>Order food and drinks</h2><button class="btn quiet" id="sclose" aria-label="Close" style="padding:0 10px"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="m3 3 10 10M13 3 3 13"/></svg></button></header>
-  <div class="items" id="tiles"></div>
-  <footer><div class="sum"><span>Total</span><b class="num" id="total"></b></div><button class="btn primary" id="send" style="height:42px">Send order</button><p class="hint">Staff confirm your order and bring it to you.</p></footer>
-</aside>
+<section class="checkout" id="shop" aria-label="Cafe checkout">
+  <header class="checkout-top">
+    <div class="shop-brand"><div class="shop-mark">cc</div><div><b id="shopCafe">Cafe counter</b><span>Customer checkout</span></div></div>
+    <div class="shop-session"><span id="shopCustomer">Signed in session</span><br><span>Secure UPI checkout · Staff verified</span></div>
+    <button class="shop-close" id="sclose" aria-label="Close checkout">×</button>
+  </header>
+  <div id="shopSections">
+    <div class="shop-intro">
+      <div><div class="shop-kicker">A better break starts here</div><h1>Take a moment.<br>Make it yours.</h1><p>Top up your time or order something from the counter.</p></div>
+      <div class="shop-balance"><span>Available account balance</span><b id="shopBalance">—</b></div>
+    </div>
+    <div class="shop-tabs" role="tablist" aria-label="Checkout sections">
+      <button class="active" data-shop-tab="wallet" role="tab" aria-selected="true"><span>01</span>Add money</button>
+      <button data-shop-tab="food" role="tab" aria-selected="false"><span>02</span>Order food</button>
+    </div>
+    <main class="shop-body">
+      <section id="walletTab" role="tabpanel">
+        <div class="wallet-layout">
+          <div class="wallet-card">
+            <div class="shop-kicker">Wallet / Account credit</div>
+            <h2>Add money to your account</h2>
+            <p>Choose a top-up amount. Your updated balance will appear after the payment is verified by the cafe team.</p>
+            <div class="balance-big"><span>Current balance</span><b id="walletBalance">—</b></div>
+            <label class="amount-label" for="topupAmount">Choose an amount (INR)</label>
+            <div class="amount-pills">
+              <button type="button" data-topup="50">₹50</button>
+              <button type="button" data-topup="100">₹100</button>
+              <button type="button" data-topup="200">₹200</button>
+              <button type="button" data-topup="500">₹500</button>
+              <button type="button" data-topup="1000">₹1,000</button>
+            </div>
+            <input class="custom-amount" id="topupAmount" type="number" min="1" max="50000" step="1" placeholder="Or enter a custom amount">
+            <button class="shop-action" id="topupPay">Continue to payment</button>
+            <p class="shop-note">Top-ups are added only after a staff member confirms the successful transaction in the cafe's UPI account.</p>
+          </div>
+          <aside class="wallet-aside">
+            <div><div class="aside-eyebrow">Simple, transparent payments</div><h3 class="aside-title">Your money stays yours.</h3><p class="aside-copy">Select an amount, scan the payment code with any UPI app, and keep the receipt available until the cafe team confirms it.</p></div>
+            <div class="aside-list"><div><i>1</i><span>Select a fixed or custom amount.</span></div><div><i>2</i><span>Scan the code and complete payment in your UPI app.</span></div><div><i>3</i><span>Staff verify the receipt and credit your account.</span></div></div>
+          </aside>
+        </div>
+      </section>
+      <section id="foodTab" role="tabpanel" hidden>
+        <div class="food-heading"><div class="shop-kicker">From the cafe counter</div><h2>Something good, coming up.</h2><p>Choose what you like. Your total updates as you add or remove items.</p></div>
+        <div class="food-layout">
+          <div class="product-grid" id="tiles"></div>
+          <aside class="cart-card">
+            <div class="cart-title"><h3>Your order</h3><span id="cartCount">0 items</span></div>
+            <div class="cart-lines" id="cartLines"><div class="cart-empty">Your basket is empty. Add something from the menu to get started.</div></div>
+            <div class="cart-total"><span>Total to pay</span><b class="num" id="total">₹0.00</b></div>
+            <button class="shop-action" id="send" disabled>Continue to payment</button>
+            <p class="shop-note">Your order is sent to the counter after you continue. Staff will verify payment before confirming it.</p>
+          </aside>
+        </div>
+      </section>
+    </main>
+  </div>
+  <section class="payment-screen" id="paymentScreen" hidden>
+    <button class="pay-back" id="paymentBack">← Back to checkout</button>
+    <div class="payment-layout">
+      <div class="payment-copy">
+        <div class="shop-kicker" id="paymentKicker">Payment request</div>
+        <h2 id="paymentTitle">Scan to pay</h2>
+        <p id="paymentDescription">Scan this code using your preferred UPI app. Check the payee and amount before approving the transaction.</p>
+        <div class="payment-amount num" id="paymentAmount">₹0.00</div>
+        <div class="payee">Pay to <b id="paymentUpi">UPI ID not configured</b></div>
+        <div class="payment-steps"><div><b>01</b><span>Open your UPI app and scan the code.</span></div><div><b>02</b><span>Confirm the payee and exact amount in the app.</span></div><div><b>03</b><span>Keep the payment receipt. The cafe team will verify it.</span></div></div>
+      </div>
+      <div class="qr-panel">
+        <h3>Scan with any UPI app</h3><p>One-time payment request · Amount fixed</p>
+        <div class="qr-code" id="qrCode"><div class="qr-error">Preparing your payment code…</div></div>
+        <a class="upi-open" id="upiOpen" href="#" hidden>Open UPI app on this device</a>
+        <div class="pay-status" id="payStatus" role="status">Waiting for you to complete payment.</div>
+        <button class="pay-confirm" id="paidBtn">I've made the payment</button>
+        <p class="shop-muted">This button does not confirm payment or update your balance. Staff must verify the transaction first.</p>
+      </div>
+    </div>
+  </section>
+</section>
 
 <nav class="bar">
   <button class="tb" id="start" aria-label="Programs"><svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor"><rect x="1" y="1" width="7" height="7" rx="1.5"/><rect x="10" y="1" width="7" height="7" rx="1.5"/><rect x="1" y="10" width="7" height="7" rx="1.5"/><rect x="10" y="10" width="7" height="7" rx="1.5"/></svg>Programs</button>
@@ -80,8 +236,9 @@
 </nav>
 <div class="toast" id="toast"></div>
 <script src="shared.js"></script>
+<script src="qrcode.js"></script>
 <script>
-let info={apps:[],products:[],currency:'$',cafe:''},sess=null,base=0,at=0,cart={},sel=null;
+let info={apps:[],products:[],currency:'₹',cafe:'',upiId:''},sess=null,base=0,at=0,cart={},sel=null,shopTab='food',pendingPayment=null;
 const fmt=n=>money(info.currency,n);
 const glyph=a=>a.icon?`<img alt="" src="${a.icon}">`:esc((a.name||'?').trim().charAt(0).toUpperCase());
 const tile=a=>`<span class="tile" style="${a.icon?'':`background:hsl(${hue(a.name)} 26% 34%)`}">${glyph(a)}</span>`;
@@ -101,7 +258,7 @@ function show(){
     $('bal').textContent=sess.free?'Free session':fmt(sess.balance)+(sess.seconds>0?' + '+dur(sess.seconds)+' bank':'');
     const left=!sess.free&&sess.rate>0&&!(sess.seconds>0)?sess.balance/sess.rate*3600:Infinity;
     $('sstat').classList.toggle('low',left<300)}
-  filter();if($('shop').classList.contains('on'))drawShop();
+  filter();if($('shop').classList.contains('on'))drawCheckout();
 }
 function filter(){const q=$('q').value.trim().toLowerCase();drawApps(info.apps.filter(a=>!q||(a.name+' '+(a.category||'')).toLowerCase().includes(q)))}
 async function launch(id){closeMenu();const ok=await cafe.launch(+id);if(!ok)toast('Could not open that program')}
@@ -124,22 +281,106 @@ $('q').oninput=filter;
 $('q').addEventListener('keydown',e=>{if(e.key==='Enter'){const f=$('all').querySelector('[data-start]');if(f)launch(f.dataset.start)}if(e.key==='Escape')closeMenu()});
 $('out').onclick=$('mout').onclick=()=>cafe.logout();
 
-/* order drawer: one list, add or change the amount right on the item */
-function drawShop(){
-  $('tiles').innerHTML=info.products.map(p=>{const out=p.track_stock&&p.stock<=0,q=cart[p.id]||0;
-    return`<div class="item${out?' out':''}">${p.image?`<img class="pic" alt="" src="${p.image}">`:`<span class="pic">${esc(p.name.charAt(0).toUpperCase())}</span>`}
-    <div class="nm"><b>${esc(p.name)}</b><span class="num">${fmt(p.price)}${out?' · sold out':''}</span></div>
-    ${out?'':q?`<div class="step"><button data-m="${p.id}" aria-label="Remove one">−</button><b class="num">${q}</b><button data-a="${p.id}" aria-label="Add one">+</button></div>`:`<button class="btn" data-a="${p.id}">Add</button>`}</div>`}).join('')||'<div class="empty">Nothing is on the menu right now.</div>';
-  const tot=Object.entries(cart).reduce((a,[id,q])=>a+(info.products.find(p=>p.id==id)?.price||0)*q,0);
-  $('total').textContent=fmt(tot);$('send').disabled=!Object.keys(cart).length;
+/* Full-screen checkout: wallet and food orders share the same UPI payment flow. */
+function shopTotal(){return Object.entries(cart).reduce((sum,[id,qty])=>sum+(info.products.find(p=>p.id==id)?.price||0)*qty,0)}
+function shopBalance(){return sess&&!sess.free&&sess.balance!=null?fmt(sess.balance):'No customer wallet'}
+function setShopTab(tab){
+  shopTab=tab==='wallet'?'wallet':'food';
+  $('paymentScreen').hidden=true;$('shopSections').hidden=false;
+  document.querySelectorAll('[data-shop-tab]').forEach(b=>{const active=b.dataset.shopTab===shopTab;b.classList.toggle('active',active);b.setAttribute('aria-selected',active?'true':'false')});
+  $('walletTab').hidden=shopTab!=='wallet';$('foodTab').hidden=shopTab!=='food';
+  drawCheckout();
 }
-const openShop=()=>{closeMenu();drawShop();$('shop').classList.add('on')};
-$('shopbtn').onclick=()=>$('shop').classList.contains('on')?$('shop').classList.remove('on'):openShop();
-$('sclose').onclick=()=>$('shop').classList.remove('on');
-$('shop').addEventListener('click',e=>{const a=e.target.closest('[data-a]'),m=e.target.closest('[data-m]');
-  if(a)cart[a.dataset.a]=(cart[a.dataset.a]||0)+1;if(m&&--cart[m.dataset.m]<=0)delete cart[m.dataset.m];if(a||m)drawShop()});
-$('send').onclick=async()=>{const items=Object.entries(cart).map(([productId,qty])=>({productId:+productId,qty}));if(!items.length)return;
-  const r=await cafe.order(items);if(r&&r.ok){cart={};$('shop').classList.remove('on');toast('Order sent. Staff will bring it to you.')}else toast((r&&r.error)||'Could not send the order')};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMenu();$('shop').classList.remove('on')}});
+function drawShop(){
+  $('tiles').innerHTML=info.products.map(p=>{
+    const out=p.track_stock&&p.stock<=0,q=cart[p.id]||0;
+    return \`<article class="product-card\${out?' sold':''}">
+      <div class="product-image">\${p.image?\`<img alt="" src="\${p.image}">\`:esc((p.name||'?').trim().charAt(0).toUpperCase())}</div>
+      <div class="product-meta"><div><b>\${esc(p.name)}</b><span class="num">\${fmt(p.price)}\${out?' · Sold out':''}</span></div></div>
+      <button class="product-add" data-a="\${p.id}" \${out?'disabled':''}>\${out?'Unavailable':q?'Add another · '+q+' in basket':'Add to order'}</button>
+      \${q?\`<div class="step" style="justify-content:center;margin-top:8px"><button data-m="\${p.id}" aria-label="Remove one">−</button><b class="num">\${q}</b><button data-a="\${p.id}" aria-label="Add one">+</button></div>\`:''}
+    </article>\`;
+  }).join('')||'<div class="empty">Nothing is on the menu right now.</div>';
+  const lines=Object.entries(cart).map(([id,qty])=>{const p=info.products.find(x=>x.id==id);return p?\`<div class="cart-line"><div>\${qty} × \${esc(p.name)}<small>\${fmt(p.price)} each</small></div><strong>\${fmt(p.price*qty)}</strong></div>\`:''}).join('');
+  const count=Object.values(cart).reduce((a,b)=>a+b,0);
+  $('cartLines').innerHTML=lines||'<div class="cart-empty">Your basket is empty. Add something from the menu to get started.</div>';
+  $('cartCount').textContent=count+' '+(count===1?'item':'items');
+  $('total').textContent=fmt(shopTotal());
+  $('send').disabled=!count||!info.upiId;
+  $('send').textContent=info.upiId?'Continue to payment':'UPI payment not configured';
+}
+function drawCheckout(){
+  $('shopCafe').textContent=info.cafe||'Cafe counter';
+  $('shopCustomer').textContent=sess?(sess.name||sess.username||'Customer session'):'Customer session';
+  $('shopBalance').textContent=shopBalance();
+  $('walletBalance').textContent=shopBalance();
+  $('topupPay').disabled=!sess||!!sess.free||!info.upiId;
+  $('topupPay').textContent=!info.upiId?'UPI payment not configured':(!sess||sess.free?'Sign in to add money':'Continue to payment');
+  drawShop();
+}
+function openShop(tab='food'){closeMenu();$('shop').classList.add('on');pendingPayment=null;setShopTab(tab)}
+function closeShop(){$('shop').classList.remove('on');pendingPayment=null}
+function upiUri(kind,amount,orderId){
+  const q=new URLSearchParams({pa:info.upiId,pn:(info.cafe||'Cafe').slice(0,50),am:Number(amount).toFixed(2),cu:'INR',tn:(kind==='topup'?'Wallet recharge':'Food order')+' #'+orderId});
+  return 'upi://pay?'+q.toString();
+}
+function showPayment(kind,amount,orderId){
+  pendingPayment={kind,amount,orderId,uri:upiUri(kind,amount,orderId)};
+  $('shopSections').hidden=true;$('paymentScreen').hidden=false;
+  $('paymentKicker').textContent=kind==='topup'?'Wallet recharge · Payment request':'Food order · Payment request';
+  $('paymentTitle').textContent=kind==='topup'?'Add money to your wallet':'Your order is almost ready';
+  $('paymentDescription').textContent=kind==='topup'?'Scan this code and pay the selected amount. Your balance changes only after the cafe team verifies the transaction.':'Scan this code and pay the exact total for your selected items. The cafe team will verify payment before accepting the order.';
+  $('paymentAmount').textContent=fmt(amount);
+  $('paymentUpi').textContent=info.upiId||'UPI ID not configured';
+  $('payStatus').textContent='Payment request created. Waiting for you to complete payment.';
+  $('paidBtn').disabled=false;$('paidBtn').textContent="I've made the payment";
+  $('upiOpen').href=pendingPayment.uri;$('upiOpen').hidden=false;
+  if(!info.upiId||typeof qrcode!=='function'){
+    $('qrCode').innerHTML='<div class="qr-error">A payment code cannot be created. Ask staff to configure the cafe UPI ID.</div>';
+    $('upiOpen').hidden=true;return;
+  }
+  try{
+    const qr=qrcode(0,'M');qr.addData(pendingPayment.uri);qr.make();
+    $('qrCode').innerHTML=qr.createSvgTag({cellSize:5,margin:4,scalable:true});
+  }catch(e){$('qrCode').innerHTML='<div class="qr-error">Could not create the payment code. Please ask staff for help.</div>';$('upiOpen').hidden=true}
+}
+$('shopbtn').onclick=()=>{$('shop').classList.contains('on')?closeShop():openShop('food')};
+$('sclose').onclick=closeShop;
+$('paymentBack').onclick=()=>{pendingPayment=null;$('paymentScreen').hidden=true;$('shopSections').hidden=false;setShopTab(shopTab)};
+$('shop').addEventListener('click',e=>{
+  const tab=e.target.closest('[data-shop-tab]');
+  const preset=e.target.closest('[data-topup]');
+  const add=e.target.closest('[data-a]');
+  const minus=e.target.closest('[data-m]');
+  if(tab){setShopTab(tab.dataset.shopTab);return}
+  if(preset){$('topupAmount').value=preset.dataset.topup;document.querySelectorAll('[data-topup]').forEach(b=>b.classList.toggle('active',b===preset));return}
+  if(add){const id=add.dataset.a;cart[id]=(cart[id]||0)+1;drawShop();return}
+  if(minus){const id=minus.dataset.m;cart[id]=(cart[id]||0)-1;if(cart[id]<=0)delete cart[id];drawShop()}
+});
+$('topupAmount').addEventListener('input',()=>document.querySelectorAll('[data-topup]').forEach(b=>b.classList.toggle('active',Number(b.dataset.topup)===Number($('topupAmount').value))));
+$('topupPay').onclick=async()=>{
+  const amount=Number($('topupAmount').value);
+  if(!Number.isFinite(amount)||amount<1||amount>50000){toast('Enter an amount from ₹1 to ₹50,000');return}
+  if(!info.upiId){toast('Ask staff to configure the cafe UPI ID');return}
+  $('topupPay').disabled=true;
+  try{const r=await cafe.topup(amount);if(r&&r.ok&&r.order)showPayment('topup',r.order.amount,r.order.id);else toast((r&&r.error)||'Could not create the recharge request')}
+  catch(e){toast('Could not reach the cafe server')}
+  finally{drawCheckout()}
+};
+$('send').onclick=async()=>{
+  const items=Object.entries(cart).map(([productId,qty])=>({productId:+productId,qty}));
+  if(!items.length)return;
+  if(!info.upiId){toast('Ask staff to configure the cafe UPI ID');return}
+  $('send').disabled=true;
+  try{const r=await cafe.order(items,'upi');if(r&&r.ok&&r.order){cart={};showPayment('food',r.order.total,r.order.id)}else toast((r&&r.error)||'Could not send the order')}
+  catch(e){toast('Could not reach the cafe server')}
+  finally{drawCheckout()}
+};
+$('paidBtn').onclick=()=>{
+  if(!pendingPayment)return;
+  $('payStatus').textContent='Thanks. Your payment is awaiting staff verification. Your account or food order will update after the cafe confirms the transaction.';
+  $('paidBtn').disabled=true;$('paidBtn').textContent='Awaiting staff verification';
+};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMenu();closeShop()}});
 document.addEventListener('contextmenu',e=>e.preventDefault());
 </script></body></html>

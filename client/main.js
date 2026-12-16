@@ -36,7 +36,7 @@ const writeToken = (t) => { try { fs.mkdirSync(path.dirname(tokenFile()), { recu
 if (process.argv.includes('--dev')) cfg.dev = true;
 
 let lockWin, widgetWin, desktopWin, sock;
-let info = { cafe: '', currency: '$', message: '', apps: [], products: [], wallpaper: { key: 'slate' }, terms: { enabled: false } };
+let info = { cafe: '', currency: '₹', upiId: '', message: '', apps: [], products: [], wallpaper: { key: 'slate' }, terms: { enabled: false } };
 let session = null, connected = false, loginError = '', idleMin = 0;
 
 // ---- program icons: ask the OS for each program's own icon ----
@@ -250,7 +250,7 @@ function connect() {
     if (r.token) writeToken(r.token);
     urlFails = 0;
     idleMin = r.idleMinutes || 0;
-    loginError = ''; info = { cafe: r.cafe, currency: r.currency, message: r.message, wallpaper: r.wallpaper, terms: r.terms, apps: r.apps, products: r.products, reserved: r.reserved || null };
+    loginError = ''; info = { cafe: r.cafe, currency: r.currency, upiId: r.upiId || '', message: r.message, wallpaper: r.wallpaper, terms: r.terms, apps: r.apps, products: r.products, reserved: r.reserved || null };
     withIcons(r.apps).then((apps) => { info.apps = apps; pushState(); });
     session = r.session || null; applyView();
   });
@@ -498,7 +498,8 @@ ipcMain.handle('login', (_e, d) => new Promise((resolve) => {
 }));
 ipcMain.handle('focus-desktop', () => { if (desktopWin) { desktopWin.show(); desktopWin.focus(); } return true; });
 ipcMain.handle('logout', () => new Promise((res) => sock.emit('logout', {}, res)));
-ipcMain.handle('order', (_e, items) => new Promise((res) => sock.emit('order', { items }, res)));
+ipcMain.handle('order', (_e, items, paymentMethod) => new Promise((res) => sock.emit('order', { items, paymentMethod }, res)));
+ipcMain.handle('topup', (_e, amount) => new Promise((res) => sock.emit('topup', { amount }, res)));
 // Files uploaded in the console (Setup > Apps > Files): fetched once into a cache, then opened, run, or unzipped and opened.
 const filesCache = () => path.join(app.getPath('userData'), 'files');
 function downloadFile(fid, dest, asTar) {
