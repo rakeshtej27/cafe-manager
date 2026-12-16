@@ -245,7 +245,7 @@
 
 <section class="checkout" id="shop" aria-label="Cafe checkout">
   <header class="checkout-top">
-    <div class="shop-brand"><div class="shop-mark">cc</div><div><b id="shopCafe">Cafe counter</b><span>Customer checkout</span></div></div>
+    <div class="shop-brand"><div class="shop-mark" id="shopMark">CC</div><div><b id="shopCafe">Cafe counter</b><span>Customer checkout</span></div></div>
     <div class="shop-session"><span id="shopCustomer">Signed in session</span><br><span>Secure UPI checkout · Staff verified</span></div>
     <button class="shop-close" id="sclose" aria-label="Close checkout">×</button>
   </header>
@@ -336,7 +336,7 @@
 <script src="shared.js"></script>
 <script src="qrcode.js"></script>
 <script>
-let info={apps:[],products:[],currency:'₹',cafe:'',upiId:''},sess=null,base=0,at=0,cart={},sel=null,shopTab='food',pendingPayment=null;
+let info={apps:[],products:[],currency:'₹',cafe:'',orderTheme:'premium-dark',upiId:''},sess=null,base=0,at=0,cart={},sel=null,shopTab='food',pendingPayment=null;
 const fmt=n=>money(info.currency,n);
 const glyph=a=>a.icon?`<img alt="" src="${a.icon}">`:esc((a.name||'?').trim().charAt(0).toUpperCase());
 const tile=a=>`<span class="tile" style="${a.icon?'':`background:hsl(${hue(a.name)} 26% 34%)`}">${glyph(a)}</span>`;
@@ -408,7 +408,10 @@ function drawShop(){
   $('send').textContent=info.upiId?'Continue to payment':'UPI payment not configured';
 }
 function drawCheckout(){
-  $('shopCafe').textContent=info.cafe||'Cafe counter';
+  const cafeName=(info.cafe||'Cafe counter').trim()||'Cafe counter';
+  $('shop').dataset.theme=info.orderTheme==='fresh-bright'?'fresh-bright':'premium-dark';
+  $('shopCafe').textContent=cafeName;
+  $('shopMark').textContent=(cafeName.split(/\s+/).filter(Boolean).slice(0,2).map(x=>x.charAt(0)).join('')||'CC').toUpperCase();
   $('shopCustomer').textContent=sess?(sess.name||sess.username||'Customer session'):'Customer session';
   $('shopBalance').textContent=shopBalance();
   $('walletBalance').textContent=shopBalance();
