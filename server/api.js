@@ -873,12 +873,15 @@ route('put', '/settings', { admin: true }, (req) => {
   const b = req.body || {};
   if (b.wallpaper !== undefined && !wallpaperOk(b.wallpaper)) bad('Unknown wallpaper');
   if (b.terms_text !== undefined && String(b.terms_text).length > 20000) bad('Terms are too long');
+  if (b.cafe_name !== undefined) { b.cafe_name = String(b.cafe_name).trim(); if (!b.cafe_name || b.cafe_name.length > 60 || /[\\r\\n\\0]/.test(b.cafe_name)) bad('Cafe name must be 1–60 characters'); }
+  if (b.order_theme !== undefined && !['premium-dark', 'fresh-bright'].includes(String(b.order_theme))) bad('Choose Premium dark or Fresh and bright');
   for (const [k, v] of Object.entries(b)) if (k in allSettings() && k !== 'repl_key' && k !== 'staff_pc_pass') setSetting(k, v);
   const keys = Object.keys(b);
   audit(req.op.username, 'settings.update', keys.some((k) => k === 'terms_text') ? { ...b, terms_text: '(changed)' } : b);
   if (keys.includes('wallpaper')) engine.refreshWallpapers();
   if (keys.some((k) => k.startsWith('terms_'))) engine.refreshTerms();
   if (keys.includes('upi_id')) for (const [id, host] of engine.live) if (host.online) engine.emitHost(id, 'payment:settings', { upiId: getSetting('upi_id') || '' });
+  if (keys.includes('cafe_name') || keys.includes('order_theme')) for (const [id, host] of engine.live) if (host.online) engine.emitHost(id, 'shop:settings', { cafeName: getSetting('cafe_name') || 'Cafe counter', orderTheme: getSetting('order_theme') || 'premium-dark' });
   engine.changed(); return visibleSettings(req.op);
 });
 route('get', '/operators', { admin: true }, () => db.prepare('SELECT id,username,role,disabled,created FROM operators ORDER BY id').all());
