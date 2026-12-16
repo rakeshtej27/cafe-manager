@@ -73,7 +73,8 @@ Watch / remote support: live view of any PC; admins can also take control (mouse
 (processes, disk, network, system info). The customer sees a banner while it happens, and every action is in the audit log.
 Terms and conditions: edited under Setup > Terms; customers must accept on every login, acceptances are logged with the version.
 Wallpapers: built-in presets in a dropdown plus your own uploads, as the default or per PC, pushed live.
-Customer UI: redesigned lock screen, desktop and order drawer; product pictures now keep their transparency and stay in sync.
+Customer UI: full-screen checkout with separate wallet top-up and food ordering sections; quantity-based basket totals; UPI QR payment requests for both flows; product pictures keep their transparency and stay in sync.
+UPI payments: set the cafe's UPI ID under Setup > Billing. Customer QR requests remain pending until an operator verifies the payment in the UPI account and accepts the request in the manager. The customer's "I've made the payment" action is only a notice; it never credits the wallet or marks an order paid on its own.
 Windows lockdown scripts: shell replacement, Task Manager / registry / cmd blocking, USB storage block, optional AutoHotkey key blocker (Win key, Alt+Esc, optionally Alt+Tab), Wake-on-LAN, HTTPS, per-PC secrets.
 
 ## Not included

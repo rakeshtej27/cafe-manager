@@ -75,7 +75,7 @@ cli.on('connection', (socket) => {
       reserved: r.host.reserved ? { note: r.host.reserved_note || '' } : null,
       session: r.session, cafe: s.cafe_name, currency: s.currency, message: s.client_message, wallpaper: engine.wallpaperFor(r.host.id), terms: engine.termsInfo(),
       apps: r.session ? engine.appsFor(r.host.id, r.session.userId) : [],
-      products: engine.productsForClient()
+      products: engine.productsForClient(), upiId: s.upi_id || ''
     });
   });
   socket.on('login', (d, ack) => {
@@ -103,7 +103,8 @@ cli.on('connection', (socket) => {
   socket.on('admin:exit', (_d, ack) => ack && ack(socket.data.hostId ? engine.adminExit(socket.data.hostId) : { ok: true }));
   socket.on('admin:log', (d) => { if (socket.data.hostId && d && typeof d === 'object') engine.adminAudit(socket.data.hostId, d); });
   socket.on('inventory', (list) => { if (socket.data.hostId) engine.setInventory(socket.data.hostId, list); });
-  socket.on('order', (d, ack) => ack && ack(engine.createOrder(socket.data.hostId, d && d.items)));
+  socket.on('order', (d, ack) => ack && ack(engine.createOrder(socket.data.hostId, d && d.items, d && d.paymentMethod)));
+  socket.on('topup', (d, ack) => ack && ack(engine.createTopup(socket.data.hostId, d && d.amount)));
   socket.on('disconnect', () => engine.disconnectHost(socket));
 });
 

@@ -347,7 +347,8 @@ class Engine extends EventEmitter {
   }
 
   /* ---------- client orders ---------- */
-  createOrder(hostId, items) {
+  createOrder(hostId, items, paymentMethod) {
+    if (paymentMethod === 'upi' && !String(getSetting('upi_id') || '').trim()) return { error: 'UPI payments are not configured. Ask staff.' };
     const lines = [];
     for (const it of items || []) {
       const p = db.prepare('SELECT * FROM products WHERE id=? AND enabled=1').get(it.productId);
@@ -357,7 +358,25 @@ class Engine extends EventEmitter {
     if (!lines.length) return { error: 'Empty order' };
     const e = this.live.get(hostId); const s = e && e.sessionId && this.sessionRow(e.sessionId);
     const id = this.orderSeq++;
-    const o = { id, hostId, userId: s ? s.user_id : null, lines, total: r2(lines.reduce((a, l) => a + l.price * l.qty, 0)), ts: now() };
+    const o = { id, kind: 'food', hostId, userId: s ? s.user_id : null, userName: s && s.user_id ? ((this.userRow(s.user_id) || {}).name || (this.userRow(s.user_id) || {}).username) : null, paymentMethod: paymentMethod === 'upi' ? 'upi' : null, lines, total: r2(lines.reduce((a, l) => a + l.price * l.qty, 0)), ts: now() };
+    this.orders.set(id, o);
+    this.emit('order', o);
+    this.changed();
+    return { ok: true, order: o };
+  }
+
+  createTopup(hostId, amount) {
+    const value = Number(amount);
+    if (!Number.isFinite(value) || value < 1 || value > 50000) return { error: 'Enter an amount between ₹1 and ₹50,000' };
+    if (!String(getSetting('upi_id') || '').trim()) return { error: 'UPI payments are not configured. Ask staff.' };
+    const e = this.live.get(hostId);
+    const s = e && e.sessionId && this.sessionRow(e.sessionId);
+    if (!s || !s.user_id) return { error: 'Sign in to a customer account before adding money' };
+    const u = this.userRow(s.user_id);
+    if (!u || u.disabled) return { error: 'Customer account is unavailable' };
+    const id = this.orderSeq++;
+    const amountRounded = r2(value);
+    const o = { id, kind: 'topup', hostId, userId: u.id, userName: u.name || u.username, amount: amountRounded, total: amountRounded, ts: now() };
     this.orders.set(id, o);
     this.emit('order', o);
     this.changed();

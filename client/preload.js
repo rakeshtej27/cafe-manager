@@ -9,5 +9,6 @@ contextBridge.exposeInMainWorld('cafe', {
   widgetOpen: (o) => ipcRenderer.invoke('widget-open', !!o),
   focusDesktop: () => ipcRenderer.invoke('focus-desktop'),
   launch: (id) => ipcRenderer.invoke('launch', id),
-  order: (items) => ipcRenderer.invoke('order', items)
+  order: (items, paymentMethod) => ipcRenderer.invoke('order', items, paymentMethod),
+  topup: (amount) => ipcRenderer.invoke('topup', amount)
 });
