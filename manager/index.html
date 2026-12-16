@@ -173,12 +173,12 @@ function renderOrders(){
    const heading=topup?'Wallet recharge':upi?'Food order · UPI payment':'New food order';
    const detail=topup?`${esc(o.userName||'Customer')} · Verify the UPI transaction before crediting`:o.lines.map(l=>`${l.qty}× ${esc(l.name)}`).join(', ')+(upi?' · Verify UPI transaction before accepting':'');
    const amount=topup?o.amount:o.total;
-   return `<div class="order"><div class="grow"><b>${heading} · ${host}</b><div>${detail}</div><b>${cur(amount)}</b></div><button class="pri" data-oa="acc" data-id="${o.id}">${topup?'Verify & credit':upi?'Verify & accept':'Accept'}</button><button data-oa="rej" data-id="${o.id}">Decline</button></div>`;
+   return `<div class="order"><div class="grow"><b>${heading} · ${host}</b><div>${detail}</div><b>${cur(amount)}</b></div><button class="pri" data-oa="acc" data-id="${o.id}" ${upi?'data-verify="1"':''}>${topup?'Verify & credit':upi?'Verify & accept':'Accept'}</button><button data-oa="rej" data-id="${o.id}">Decline</button></div>`;
   }).join('')}
 $('#orders').onclick=async e=>{
  if(e.target.closest('[data-snd]')){audio();return renderOrders()}
  const b=e.target.closest('[data-oa]');if(!b)return;
- if(b.dataset.oa==='acc'&&!confirm('Confirm that the UPI payment is visible and successful in your payment app before accepting this request.'))return;
+ if(b.dataset.oa==='acc'&&b.dataset.verify==='1'&&!confirm('Confirm that the UPI payment is visible and successful in your payment app before accepting this request.'))return;
  b.disabled=true;
  const r=await act(()=>api('post',`/orders/${b.dataset.id}/${b.dataset.oa==='acc'?'accept':'reject'}`,{}),b.dataset.oa==='acc'?'Payment verified and request accepted':'Request declined');
  if(!r)b.disabled=false
@@ -406,6 +406,7 @@ main.addEventListener('click',e=>{
 /* ---------- billing setup (admin) ---------- */
 const BILLF=[
  ['Business details on the bill',[['bill_name','Name on bill (blank = cafe name)'],['bill_address','Address','textarea'],['bill_phone','Phone'],['bill_gstin','GSTIN / tax number'],['bill_footer','Footer message','textarea'],['bill_prefix','Bill number prefix'],['currency','Currency symbol'],['bill_paper','Paper','select',[['80mm','Receipt printer (80 mm)'],['a4','A4 page']]]]],
+ ['UPI payments', [['upi_id','UPI ID / VPA for customer QR payments']]],
  ['Tax',[['tax_mode','Tax','select',[['none','No tax'],['exclusive','Add tax on top of prices'],['inclusive','Prices already include tax']]]]],
  ['Computer time: CGST and SGST',[['tax_time_cgst','CGST %','number'],['tax_time_sgst','SGST %','number']]],
  ['Food and drinks: CGST and SGST',[['tax_food_cgst','CGST %','number'],['tax_food_sgst','SGST %','number']]],

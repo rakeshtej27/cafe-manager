@@ -294,14 +294,14 @@ function setShopTab(tab){
 function drawShop(){
   $('tiles').innerHTML=info.products.map(p=>{
     const out=p.track_stock&&p.stock<=0,q=cart[p.id]||0;
-    return \`<article class="product-card\${out?' sold':''}">
-      <div class="product-image">\${p.image?\`<img alt="" src="\${p.image}">\`:esc((p.name||'?').trim().charAt(0).toUpperCase())}</div>
-      <div class="product-meta"><div><b>\${esc(p.name)}</b><span class="num">\${fmt(p.price)}\${out?' · Sold out':''}</span></div></div>
-      <button class="product-add" data-a="\${p.id}" \${out?'disabled':''}>\${out?'Unavailable':q?'Add another · '+q+' in basket':'Add to order'}</button>
-      \${q?\`<div class="step" style="justify-content:center;margin-top:8px"><button data-m="\${p.id}" aria-label="Remove one">−</button><b class="num">\${q}</b><button data-a="\${p.id}" aria-label="Add one">+</button></div>\`:''}
-    </article>\`;
+    return `<article class="product-card${out?' sold':''}">
+      <div class="product-image">${p.image?`<img alt="" src="${p.image}">`:esc((p.name||'?').trim().charAt(0).toUpperCase())}</div>
+      <div class="product-meta"><div><b>${esc(p.name)}</b><span class="num">${fmt(p.price)}${out?' · Sold out':''}</span></div></div>
+      <button class="product-add" data-a="${p.id}" ${out?'disabled':''}>${out?'Unavailable':q?'Add another · '+q+' in basket':'Add to order'}</button>
+      ${q?`<div class="step" style="justify-content:center;margin-top:8px"><button data-m="${p.id}" aria-label="Remove one">−</button><b class="num">${q}</b><button data-a="${p.id}" aria-label="Add one">+</button></div>`:''}
+    </article>`;
   }).join('')||'<div class="empty">Nothing is on the menu right now.</div>';
-  const lines=Object.entries(cart).map(([id,qty])=>{const p=info.products.find(x=>x.id==id);return p?\`<div class="cart-line"><div>\${qty} × \${esc(p.name)}<small>\${fmt(p.price)} each</small></div><strong>\${fmt(p.price*qty)}</strong></div>\`:''}).join('');
+  const lines=Object.entries(cart).map(([id,qty])=>{const p=info.products.find(x=>x.id==id);return p?`<div class="cart-line"><div>${qty} × ${esc(p.name)}<small>${fmt(p.price)} each</small></div><strong>${fmt(p.price*qty)}</strong></div>`:''}).join('');
   const count=Object.values(cart).reduce((a,b)=>a+b,0);
   $('cartLines').innerHTML=lines||'<div class="cart-empty">Your basket is empty. Add something from the menu to get started.</div>';
   $('cartCount').textContent=count+' '+(count===1?'item':'items');

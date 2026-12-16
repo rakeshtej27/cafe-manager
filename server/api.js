@@ -878,6 +878,7 @@ route('put', '/settings', { admin: true }, (req) => {
   audit(req.op.username, 'settings.update', keys.some((k) => k === 'terms_text') ? { ...b, terms_text: '(changed)' } : b);
   if (keys.includes('wallpaper')) engine.refreshWallpapers();
   if (keys.some((k) => k.startsWith('terms_'))) engine.refreshTerms();
+  if (keys.includes('upi_id')) for (const [id, host] of engine.live) if (host.online) engine.emitHost(id, 'payment:settings', { upiId: getSetting('upi_id') || '' });
   engine.changed(); return visibleSettings(req.op);
 });
 route('get', '/operators', { admin: true }, () => db.prepare('SELECT id,username,role,disabled,created FROM operators ORDER BY id').all());

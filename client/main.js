@@ -280,6 +280,7 @@ function connect() {
   sock.on('wallpaper', (w) => { info.wallpaper = w; pushState(); });
   sock.on('terms', (t) => { info.terms = t; pushState(); });
   sock.on('products', (p) => { info.products = p; pushState(); });
+  sock.on('payment:settings', (p) => { info.upiId = p && p.upiId || ''; pushState(); });
   sock.on('rpc', async (m, ack) => {
     const reply = typeof ack === 'function' ? ack : () => {};
     try {
