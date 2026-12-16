@@ -73,7 +73,7 @@ cli.on('connection', (socket) => {
     ack && ack({
       ok: true, token: r.token, idleMinutes: +s.idle_logout_minutes || 0, host: { id: r.host.id, name: r.host.name, group: r.host.group_name, rate: r.host.rate, maintenance: !!r.host.maintenance },
       reserved: r.host.reserved ? { note: r.host.reserved_note || '' } : null,
-      session: r.session, cafe: s.cafe_name, currency: s.currency, message: s.client_message, wallpaper: engine.wallpaperFor(r.host.id), terms: engine.termsInfo(),
+      session: r.session, cafe: s.cafe_name, orderTheme: s.order_theme || 'premium-dark', currency: s.currency, message: s.client_message, wallpaper: engine.wallpaperFor(r.host.id), terms: engine.termsInfo(),
       apps: r.session ? engine.appsFor(r.host.id, r.session.userId) : [],
       products: engine.productsForClient(), upiId: s.upi_id || ''
     });
