@@ -36,7 +36,7 @@ const writeToken = (t) => { try { fs.mkdirSync(path.dirname(tokenFile()), { recu
 if (process.argv.includes('--dev')) cfg.dev = true;
 
 let lockWin, widgetWin, desktopWin, sock;
-let info = { cafe: '', currency: '₹', upiId: '', message: '', apps: [], products: [], wallpaper: { key: 'slate' }, terms: { enabled: false } };
+let info = { cafe: '', orderTheme: 'premium-dark', currency: '₹', upiId: '', message: '', apps: [], products: [], wallpaper: { key: 'slate' }, terms: { enabled: false } };
 let session = null, connected = false, loginError = '', idleMin = 0;
 
 // ---- program icons: ask the OS for each program's own icon ----
@@ -250,7 +250,7 @@ function connect() {
     if (r.token) writeToken(r.token);
     urlFails = 0;
     idleMin = r.idleMinutes || 0;
-    loginError = ''; info = { cafe: r.cafe, currency: r.currency, upiId: r.upiId || '', message: r.message, wallpaper: r.wallpaper, terms: r.terms, apps: r.apps, products: r.products, reserved: r.reserved || null };
+    loginError = ''; info = { cafe: r.cafe, orderTheme: r.orderTheme || 'premium-dark', currency: r.currency, upiId: r.upiId || '', message: r.message, wallpaper: r.wallpaper, terms: r.terms, apps: r.apps, products: r.products, reserved: r.reserved || null };
     withIcons(r.apps).then((apps) => { info.apps = apps; pushState(); });
     session = r.session || null; applyView();
   });
@@ -281,6 +281,7 @@ function connect() {
   sock.on('terms', (t) => { info.terms = t; pushState(); });
   sock.on('products', (p) => { info.products = p; pushState(); });
   sock.on('payment:settings', (p) => { info.upiId = p && p.upiId || ''; pushState(); });
+  sock.on('shop:settings', (p) => { if (p && typeof p === 'object') { if (typeof p.cafeName === 'string') info.cafe = p.cafeName; if (['premium-dark','fresh-bright'].includes(p.orderTheme)) info.orderTheme = p.orderTheme; pushState(); } });
   sock.on('rpc', async (m, ack) => {
     const reply = typeof ack === 'function' ? ack : () => {};
     try {
