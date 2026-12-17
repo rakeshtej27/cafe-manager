@@ -1,7 +1,7 @@
 const { contextBridge, ipcRenderer } = require('electron');
 const on = (ch, fn) => ipcRenderer.on(ch, (_e, d) => fn(d));
 contextBridge.exposeInMainWorld('cafe', {
-  onState: (fn) => on('state', fn), onTick: (fn) => on('tick', fn), onToast: (fn) => on('toast', fn),
+  onState: (fn) => on('state', fn), onTick: (fn) => on('tick', fn), onToast: (fn) => on('toast', fn), onDesktopFocus: (fn) => on('desktop-focus', fn),
   login: (username, password, accepted) => ipcRenderer.invoke('login', { username, password, accepted: accepted === true }),
   adminLogin: (username, password) => ipcRenderer.invoke('admin-login', { username, password }),
   logout: () => ipcRenderer.invoke('logout'),

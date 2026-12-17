@@ -5,8 +5,8 @@
 html,body{background:transparent!important;margin:0;height:100%;overflow:hidden;user-select:none}
 /* half circle (dome) that shows only the time; drag it anywhere, click to open */
 #ball{position:absolute;left:0;top:0;width:76px;height:38px;border-radius:38px 38px 0 0;border:1px solid rgba(255,255,255,.28);border-bottom:0;background:rgba(20,23,26,.5);color:#fff;padding:0;
-  display:flex;align-items:flex-end;justify-content:center;cursor:grab;touch-action:none;box-sizing:border-box;box-shadow:0 -2px 10px rgba(0,0,0,.3)}
-#ball:hover{background:rgba(20,23,26,.78)}#ball.drag{cursor:grabbing}
+  display:flex;align-items:flex-end;justify-content:center;cursor:grab;touch-action:none;box-sizing:border-box;box-shadow:none;transition:background .16s ease,border-color .16s ease}
+#ball:hover{background:rgba(20,23,26,.78);border-color:rgba(255,255,255,.34)}#ball.drag{cursor:grabbing}
 #ball b{font-size:14px;font-weight:600;line-height:1;padding-bottom:6px;pointer-events:none}
 #ball.low{border-color:var(--warn)}#ball.low b{color:var(--warn)}
 #panel{position:absolute;left:0;top:0;display:none;align-items:center;gap:8px;height:48px;padding:0 6px 0 14px;background:rgba(20,23,26,.94);border:1px solid var(--line);border-radius:24px}
@@ -43,5 +43,5 @@ ball.addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;bal
   if(d.moved)cafe.widgetMove(e.screenX-d.ox,e.screenY-d.oy,true);else setOpen(true)});
 ball.addEventListener('pointercancel',()=>{drag=null;ball.classList.remove('drag')});
 $('hide').onclick=()=>setOpen(false);
-$('out').onclick=()=>cafe.logout();$('desk').onclick=()=>cafe.focusDesktop();
+$('out').onclick=()=>cafe.logout();$('desk').onclick=()=>{setOpen(false);cafe.focusDesktop()};
 </script></body></html>

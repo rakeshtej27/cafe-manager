@@ -192,10 +192,22 @@ function widgetDock() {
   widgetWin.setAlwaysOnTop(true, 'screen-saver');
 }
 const fromWidget = (e) => widgetWin && !widgetWin.isDestroyed() && e.sender === widgetWin.webContents;
+let widgetClosedBounds = null, widgetOpenOrigin = null;
 ipcMain.handle('widget-open', (e, open) => {
   if (!fromWidget(e)) return false;
-  widgetShape(open);
-  const b = widgetWin.getBounds(); widgetMoveTo(b.x, b.y, true);   // an opened panel is pulled back onto the screen
+  const wasOpen = widgetOpen, before = widgetWin.getBounds();
+  if (open) {
+    if (!wasOpen) widgetClosedBounds = { x: before.x, y: before.y };
+    widgetShape(true);
+    widgetMoveTo(before.x, before.y, false);   // keep the expanded panel visible without changing the saved closed position
+    if (!wasOpen) { const b = widgetWin.getBounds(); widgetOpenOrigin = { x: b.x, y: b.y }; }
+  } else {
+    const origin = widgetOpenOrigin || { x: before.x, y: before.y };
+    const closed = widgetClosedBounds || { x: before.x, y: before.y };
+    widgetShape(false);
+    widgetMoveTo(closed.x + before.x - origin.x, closed.y + before.y - origin.y, true);
+    widgetClosedBounds = widgetOpenOrigin = null;
+  }
   return true;
 });
 ipcMain.handle('widget-move', (e, x, y, done) => {
@@ -498,7 +510,7 @@ ipcMain.handle('login', (_e, d) => new Promise((resolve) => {
   if (!connected) return resolve({ error: 'Not connected to the server' });
   sock.emit('login', { username: d && d.username, password: d && d.password, accepted: !!(d && d.accepted) }, (r) => { if (r && r.error) loginError = r.error; resolve(r || { error: 'No response' }); });
 }));
-ipcMain.handle('focus-desktop', () => { if (desktopWin) { desktopWin.show(); desktopWin.focus(); } return true; });
+ipcMain.handle('focus-desktop', () => { if (desktopWin) { desktopWin.show(); desktopWin.focus(); desktopWin.webContents.send('desktop-focus'); } return true; });
 ipcMain.handle('logout', () => new Promise((res) => sock.emit('logout', {}, res)));
 ipcMain.handle('order', (_e, items, paymentMethod) => new Promise((res) => sock.emit('order', { items, paymentMethod }, res)));
 ipcMain.handle('topup', (_e, amount) => new Promise((res) => sock.emit('topup', { amount }, res)));

@@ -89,7 +89,7 @@
 .product-card:hover{border-color:#65785f;transform:translateY(-2px)}
 .product-card.sold{opacity:.48}
 .product-image{width:100%;height:126px;display:grid;place-items:center;overflow:hidden;border-radius:9px;background:#253228;color:#cfdbc5;font:500 36px Georgia,serif}
-.product-image img{width:100%;height:100%;object-fit:cover}
+.product-image img{width:100%;height:100%;object-fit:contain;padding:6px}
 .product-meta{display:flex;align-items:flex-start;gap:10px;margin:12px 0 11px}
 .product-meta div{min-width:0;flex:1}
 .product-meta b{display:block;overflow:hidden;color:#f2efe7;font-size:13px;font-weight:600;text-overflow:ellipsis;white-space:nowrap}
@@ -232,6 +232,24 @@
 .checkout[data-theme="fresh-bright"] .payment-steps b{color:#c2410c}
 .checkout[data-theme="fresh-bright"] .pay-status{background:#fff7ed;border-color:#fed7aa;color:#9a3412}
 
+/* Product cards and quantity controls: keep the menu calm and consistent across themes. */
+.product-card{display:flex;flex-direction:column;padding:12px;border-radius:12px;box-shadow:none;transition:border-color .15s,background-color .15s}
+.product-card:hover{transform:none}
+.product-image{height:118px;border-radius:8px}
+.product-meta{min-height:40px;margin:11px 0 12px}
+.product-add{margin-top:auto;min-height:38px;border-radius:8px;transition:background-color .15s,border-color .15s}
+.product-quantity{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:9px}
+.product-quantity button{display:grid;place-items:center;width:28px;height:28px;padding:0;border:1px solid var(--line);border-radius:50%;background:transparent;font-size:16px;line-height:1}
+.product-quantity b{min-width:14px;text-align:center;font-size:12px;font-weight:600}
+.checkout[data-theme="premium-dark"] .product-card:hover{border-color:#454b5b}
+.checkout[data-theme="premium-dark"] .product-quantity button{border-color:#505665;color:#f0ece2}
+.checkout[data-theme="premium-dark"] .product-quantity button:hover{background:#292f3c}
+.checkout[data-theme="fresh-bright"] .product-card:hover{border-color:#cbd5e1}
+.checkout[data-theme="fresh-bright"] .product-quantity button{border-color:#cbd5e1;color:#334155}
+.checkout[data-theme="fresh-bright"] .product-quantity button:hover{background:#fff7ed;border-color:#fb923c;color:#9a3412}
+@media(max-width:700px){.product-image{height:100px}}
+@media(max-width:420px){.product-card{padding:9px}.product-image{height:86px}.product-quantity{gap:9px}}
+
 .toast{position:fixed;z-index:8;left:50%;bottom:calc(var(--bar) + 18px);transform:translateX(-50%);max-width:480px;padding:12px 18px;border-radius:var(--r);background:var(--raised);border:1px solid var(--line);display:none}
 </style></head><body>
 <div class="wall" id="wall"></div>
@@ -366,6 +384,7 @@ function toast(t){if(!t)return;const e=$('toast');e.textContent=t;e.style.displa
 cafe.onState(st=>{info=st.info;sess=st.session;if(sess){base=sess.elapsed;at=Date.now()}show()});
 cafe.onTick(x=>{sess=x;base=x.elapsed;at=Date.now();show()});
 cafe.onToast(toast);
+cafe.onDesktopFocus(()=>{closeShop();closeMenu()});
 setInterval(()=>{if(sess)$('time').textContent=dur(base+(Date.now()-at)/1000);const d=new Date();$('clock').textContent=d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});$('date').textContent=d.toLocaleDateString([],{weekday:'short',day:'numeric',month:'short'})},500);
 
 /* a desktop icon opens on double click, like a normal PC; the Programs list and taskbar open on a single click */
@@ -395,8 +414,8 @@ function drawShop(){
     return `<article class="product-card${out?' sold':''}">
       <div class="product-image">${p.image?`<img alt="" src="${p.image}">`:esc((p.name||'?').trim().charAt(0).toUpperCase())}</div>
       <div class="product-meta"><div><b>${esc(p.name)}</b><span class="num">${fmt(p.price)}${out?' · Sold out':''}</span></div></div>
-      <button class="product-add" data-a="${p.id}" ${out?'disabled':''}>${out?'Unavailable':q?'Add another · '+q+' in basket':'Add to order'}</button>
-      ${q?`<div class="step" style="justify-content:center;margin-top:8px"><button data-m="${p.id}" aria-label="Remove one">−</button><b class="num">${q}</b><button data-a="${p.id}" aria-label="Add one">+</button></div>`:''}
+      <button class="product-add" data-a="${p.id}" ${out?'disabled':''}>${out?'Unavailable':q?'Add another':'Add to order'}</button>
+      ${q?`<div class="product-quantity" aria-label="${q} in basket"><button data-m="${p.id}" aria-label="Remove one">−</button><b class="num">${q}</b><button data-a="${p.id}" aria-label="Add one">+</button></div>`:'' }
     </article>`;
   }).join('')||'<div class="empty">Nothing is on the menu right now.</div>';
   const lines=Object.entries(cart).map(([id,qty])=>{const p=info.products.find(x=>x.id==id);return p?`<div class="cart-line"><div>${qty} × ${esc(p.name)}<small>${fmt(p.price)} each</small></div><strong>${fmt(p.price*qty)}</strong></div>`:''}).join('');
