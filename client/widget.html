@@ -13,12 +13,17 @@ html,body{background:transparent!important;margin:0;height:100%;overflow:hidden;
 .open #panel{display:flex}.open #ball{display:none}
 #box{-webkit-app-region:drag;cursor:move;padding-right:4px}
 .t{font-size:17px;font-weight:600;line-height:1}.m{color:var(--muted);font-size:11px;margin-top:2px;white-space:nowrap}
-.btn{height:30px;padding:0 10px;font-size:12.5px;-webkit-app-region:no-drag}
+.btn{-webkit-app-region:no-drag;height:30px;padding:0 10px;font-size:12.5px}
 .hide{width:30px;padding:0;border-radius:50%}
 .low .t{color:var(--warn)}
 #toast{position:fixed;left:0;top:0;width:100%;height:48px;background:var(--warn);color:#1b1405;display:none;align-items:center;padding:0 16px;font-weight:600;font-size:13px;z-index:9;line-height:1.2;overflow:hidden;border-radius:24px;box-sizing:border-box}
+/* Quiet, transparent glass for the draggable session timer. */
+#ball{background:rgba(30,35,42,.12);-webkit-backdrop-filter:blur(12px) saturate(145%);backdrop-filter:blur(12px) saturate(145%);border-color:rgba(255,255,255,.30);box-shadow:none}
+#ball:hover{background:rgba(30,35,42,.22);border-color:rgba(255,255,255,.45)}
+#ball b{text-shadow:none}
+#panel{-webkit-app-region:drag;background:rgba(20,23,26,.60);-webkit-backdrop-filter:blur(16px) saturate(145%);backdrop-filter:blur(16px) saturate(145%);border-color:rgba(255,255,255,.22);box-shadow:none}
 </style></head><body>
-<button id="ball" aria-label="Session time. Click to open, drag to move"><b class="num" id="bt">0:00</b></button>
+<button id="ball" aria-label="Session time. Click to open; drag anywhere to move"><b class="num" id="bt">0:00</b></button>
 <div id="panel"><div id="box" title="Drag to move"><div class="t num" id="time">0:00</div><div class="m num" id="money"></div></div>
 <button class="btn" id="desk">Desktop</button><button class="btn danger" id="out">Sign out</button><button class="btn hide" id="hide" aria-label="Hide" title="Hide">×</button></div>
 <div id="toast"></div>
