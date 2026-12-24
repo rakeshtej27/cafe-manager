@@ -32,4 +32,4 @@ Paid sessions use the station rate and the customer’s existing group discount,
 
 ## What this change does not include
 
-This application change defines and consumes the bridge API; it does not ship a console bridge firmware, HDMI 2.1 board, Xbox SmartGlass adapter, or PS Remote Play implementation. Until one of those adapters is deployed and paired, configured commands will fail with a clear bridge-unavailable response. HDMI CEC cannot send gameplay buttons.
+This PR includes a Raspberry Pi bridge service in `bridge/` using the Pi's native HDMI-CEC port. Its setup guide is `bridge/SETUP.md`. This service requests console wake/standby; it maps `display_cut` to console standby and `display_restore` to console wake, and returns `videoPathGated:false`. It does not physically gate the video signal, implement gameplay controls, or launch games. Home/launch return HTTP 501. The bridge does not include Xbox SmartGlass or PS Remote Play adapters. HDMI CEC cannot send gameplay buttons.
