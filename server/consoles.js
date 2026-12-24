@@ -84,6 +84,7 @@ function cleanConsole(body, current = {}) {
   if (!Number.isFinite(rate) || rate < 0 || rate > 50000) throw new Error('Rate must be between 0 and 50000');
   if (bridge_url && !privateBridgeAddress(bridge_url)) throw new Error('Bridge URL must be an HTTP address on a private IPv4 LAN (10/8, 172.16/12, or 192.168/16)');
   if (bridge_secret.length > 256) throw new Error('Bridge key is too long');
+  if (bridge_url && !bridge_secret) throw new Error('A bridge key is required when a bridge address is set');
   return { name, platform, location, bridge_url, bridge_secret, rate_per_hour: rate, enabled };
 }
 
@@ -189,6 +190,7 @@ router.post('/:id/command', async (req, res) => {
   try {
     const response = await fetch(`${c.bridge_url}/v1/command`, {
       method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${c.bridge_secret}` },
+      redirect: 'error',
       body: JSON.stringify({ command, ...(command === 'launch' && typeof req.body.titleId === 'string' ? { titleId: req.body.titleId.slice(0, 100) } : {}) }),
       signal: AbortSignal.timeout(3500)
     });
