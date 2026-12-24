@@ -238,7 +238,7 @@ route('post', '/hosts/command-all', (req) => {
 });
 route('get', '/sessions', (req) => {
   const q = req.query; const lim = Math.min(+q.limit || 100, 500);
-  return db.prepare(`SELECT s.*, u.username, h.name host FROM sessions s LEFT JOIN users u ON u.id=s.user_id LEFT JOIN hosts h ON h.id=s.host_id
+  return db.prepare(`SELECT s.*, u.username, COALESCE(h.name,c.name) host, c.platform console_platform FROM sessions s LEFT JOIN users u ON u.id=s.user_id LEFT JOIN hosts h ON h.id=s.host_id LEFT JOIN consoles c ON c.id=s.console_id
     ORDER BY s.id DESC LIMIT ?`).all(lim);
 });
 
@@ -336,7 +336,7 @@ route('post', '/users/quick', (req) => {
 });
 route('get', '/users/:id/history', (req) => ({
   transactions: db.prepare('SELECT * FROM transactions WHERE user_id=? ORDER BY id DESC LIMIT 100').all(req.params.id),
-  sessions: db.prepare('SELECT s.*, h.name host FROM sessions s LEFT JOIN hosts h ON h.id=s.host_id WHERE s.user_id=? ORDER BY s.id DESC LIMIT 50').all(req.params.id)
+  sessions: db.prepare('SELECT s.*, COALESCE(h.name,c.name) host, c.platform console_platform FROM sessions s LEFT JOIN hosts h ON h.id=s.host_id LEFT JOIN consoles c ON c.id=s.console_id WHERE s.user_id=? ORDER BY s.id DESC LIMIT 50').all(req.params.id)
 }));
 
 /* ---------- point of sale ---------- */
@@ -500,7 +500,11 @@ route('get', '/reports', { admin: true }, (req) => {
     topProducts: db.prepare(`SELECT l.name, SUM(l.qty) qty, ROUND(SUM(l.qty*l.price),2) revenue, ROUND(SUM(l.qty*(l.price-l.cost)),2) profit
       FROM invoice_lines l JOIN invoices i ON i.id=l.invoice_id WHERE i.created BETWEEN ? AND ? AND i.status='paid' GROUP BY l.name ORDER BY revenue DESC LIMIT 10`).all(from, to),
     byHost: db.prepare(`SELECT h.name, COUNT(*) sessions, ROUND(SUM(s.cost),2) usage, ROUND(SUM(s.seconds_used)/3600.0,2) hours
-      FROM sessions s JOIN hosts h ON h.id=s.host_id WHERE s.started BETWEEN ? AND ? GROUP BY h.name ORDER BY hours DESC`).all(from, to),
+      FROM sessions s JOIN hosts h ON h.id=s.host_id WHERE s.started BETWEEN ? AND ? GROUP BY h.name
+      UNION ALL
+      SELECT c.name, COUNT(*) sessions, ROUND(SUM(s.cost),2) usage, ROUND(SUM(s.seconds_used)/3600.0,2) hours
+      FROM sessions s JOIN consoles c ON c.id=s.console_id WHERE s.started BETWEEN ? AND ? GROUP BY c.name
+      ORDER BY hours DESC`).all(from, to, from, to),
     topUsers: db.prepare(`SELECT u.username, ROUND(SUM(s.cost),2) usage, ROUND(SUM(s.seconds_used)/3600.0,2) hours
       FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.started BETWEEN ? AND ? GROUP BY u.username ORDER BY usage DESC LIMIT 10`).all(from, to)
   };
