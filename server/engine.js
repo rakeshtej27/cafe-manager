@@ -245,7 +245,7 @@ class Engine extends EventEmitter {
     const done = this.sessionRow(sessionId);
     if (s.user_id) {
       db.prepare('INSERT INTO transactions(ts,user_id,type,amount,seconds,note,ref_id) VALUES(?,?,?,?,?,?,?)')
-        .run(now(), s.user_id, 'session', -r2(done.cost), -done.time_bank_used, `${host ? host.name : 'host'} · ${reason}`, sessionId);
+        .run(now(), s.user_id, 'session', -r2(done.cost), -done.time_bank_used, `${host ? host.name : (s.console_id && (db.prepare('SELECT name FROM consoles WHERE id=?').get(s.console_id) || {}).name) || 'host'} · ${reason}`, sessionId);
     }
     for (const [oid, o] of this.orders) if (o.hostId === s.host_id) this.orders.delete(oid);
     const e = this.live.get(s.host_id);
