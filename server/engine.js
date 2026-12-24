@@ -251,6 +251,7 @@ class Engine extends EventEmitter {
     const e = this.live.get(s.host_id);
     if (e) { e.sessionId = null; if (e.graceTimer) { clearTimeout(e.graceTimer); e.graceTimer = null; } }
     this.emitHost(s.host_id, 'session:end', { reason, cost: r2(done.cost), seconds: done.seconds_used });
+    if (s.console_id && reason === 'out of funds') this.emit('console:session-expired', { consoleId: s.console_id, sessionId: s.id });
     if (s.user_id) this.pushUser(s.user_id);
     this.changed();
     return true;
