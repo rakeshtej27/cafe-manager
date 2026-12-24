@@ -36,6 +36,7 @@ app.use((req, res, next) => {
 app.use(express.json({ limit: '2mb' }));
 app.use('/api/replication', require('./cluster').primaryRouter());
 app.use('/api', router);
+app.use('/api/consoles', require('./consoles').router);
 app.use(express.static(path.join(__dirname, '..', 'manager')));
 
 // HTTPS when a certificate exists (run `npm run cert`); plain HTTP otherwise.
