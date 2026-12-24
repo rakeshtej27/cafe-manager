@@ -28,7 +28,7 @@ The bridge chooses the actual console adapter. HDMI CEC is suitable for supporte
 
 ## Billing behavior
 
-Paid sessions use the station rate and the customer’s existing group discount, balance, and prepaid time. Sessions stop and settle when staff ends them or the customer runs out of funds. Free/staff sessions are available from the session dialog. Restarting the server settles any console sessions that were left open.
+Paid sessions use the station rate and the customer’s existing group discount, balance, and prepaid time. Sessions stop and settle when staff ends them or the customer runs out of funds. On an out-of-funds end, the server requests `display_cut` from the configured bridge; it does not force the console to power off. Free/staff sessions are available from the session dialog. Restarting the server settles any console sessions that were left open.
 
 ## What this change does not include
 
