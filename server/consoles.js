@@ -73,7 +73,7 @@ engine.on('console:session-expired', async ({ consoleId, sessionId }) => {
   const c = row(consoleId);
   if (!c || !c.bridge_url) return;
   try {
-    const r = await fetch(`${c.bridge_url}/v1/command`, { method: 'POST', redirect: 'error', headers: { 'content-type': 'application/json', authorization: `Bearer ${c.bridge_secret}` }, body: JSON.stringify({ command: 'display_cut' }), signal: AbortSignal.timeout(3500) });
+    const r = await fetch(`${c.bridge_url}/v1/command`, { method: 'POST', redirect: 'error', headers: { 'content-type': 'application/json', authorization: `Bearer ${c.bridge_secret}` }, body: JSON.stringify({ command: 'display_cut' }), signal: AbortSignal.timeout(8000) });
     if (r.ok) audit('system', 'console.expired.display_cut', { consoleId, sessionId });
     else console.error('Console expiry display cut was rejected', consoleId, r.status);
   } catch (e) { console.error('Console expiry display cut failed', consoleId, e.message); }
