@@ -442,6 +442,71 @@
       .gallery-tile { border-radius: 18px; }
     }
 
+  
+    /* Reliable image layer: use direct Unsplash CDN photo URLs and keep them visible
+       beneath a controlled dark treatment instead of relying on fragile third-party hosts. */
+    .hero:before {
+      inset: 0 calc((min(var(--max), 100vw - 48px) - 100vw) / 2);
+      opacity: 1;
+      background-image:
+        linear-gradient(90deg, rgba(8,7,10,.78) 0%, rgba(8,7,10,.46) 44%, rgba(8,7,10,.12) 100%),
+        linear-gradient(0deg, rgba(8,7,10,.55), transparent 48%),
+        url("https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=2200&q=85");
+      background-position: center, center, center 48%;
+      background-size: cover;
+      background-repeat: no-repeat;
+    }
+    .experience-main {
+      background-image:
+        linear-gradient(90deg, rgba(8,7,10,.78), rgba(8,7,10,.3)),
+        url("https://images.unsplash.com/photo-1593305841991-05c297ba4575?auto=format&fit=crop&w=1400&q=85");
+      background-size: cover;
+      background-position: center;
+    }
+    .experience-side article:first-child {
+      background-image:
+        linear-gradient(90deg, rgba(8,7,10,.78), rgba(8,7,10,.35)),
+        url("https://images.unsplash.com/photo-1603481546238-487240415921?auto=format&fit=crop&w=1000&q=85");
+      background-size: cover;
+      background-position: center;
+    }
+    .experience-side article:last-child {
+      background-image:
+        linear-gradient(90deg, rgba(8,7,10,.8), rgba(8,7,10,.38)),
+        url("https://images.unsplash.com/photo-1598550476439-6847785fcea6?auto=format&fit=crop&w=1000&q=85");
+      background-size: cover;
+      background-position: center;
+    }
+    .gallery-tile:nth-child(1) { background-image: url("https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=1300&q=85"); }
+    .gallery-tile:nth-child(2) { background-image: url("https://images.unsplash.com/photo-1593305841991-05c297ba4575?auto=format&fit=crop&w=900&q=85"); }
+    .gallery-tile:nth-child(3) { background-image: url("https://images.unsplash.com/photo-1603481546238-487240415921?auto=format&fit=crop&w=900&q=85"); }
+    .gallery-tile:nth-child(4) { background-image: url("https://images.unsplash.com/photo-1598550476439-6847785fcea6?auto=format&fit=crop&w=900&q=85"); }
+    .gallery-tile:nth-child(5) { background-image: url("https://images.unsplash.com/photo-1592840496694-26d035b52b48?auto=format&fit=crop&w=900&q=85"); }
+    .gallery-tile:before { background: linear-gradient(0deg, rgba(7,7,9,.78), rgba(7,7,9,.02) 72%); }
+    .price-card.featured {
+      background-image:
+        linear-gradient(145deg, rgba(12,8,12,.78), rgba(12,8,12,.62)),
+        url("https://images.unsplash.com/photo-1593305841991-05c297ba4575?auto=format&fit=crop&w=900&q=85");
+      background-size: cover;
+      background-position: center;
+    }
+    .booking-copy {
+      background-image:
+        linear-gradient(145deg, rgba(70,12,28,.68), rgba(10,8,11,.6)),
+        url("https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=1200&q=85");
+      background-size: cover;
+      background-position: center;
+    }
+    @media (max-width: 640px) {
+      .hero:before {
+        inset-inline: -15px;
+        background-image:
+          linear-gradient(90deg, rgba(8,7,10,.72), rgba(8,7,10,.38)),
+          linear-gradient(0deg, rgba(8,7,10,.5), transparent 55%),
+          url("https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=1200&q=85");
+      }
+    }
+
   </style>
 </head>
 <body>
