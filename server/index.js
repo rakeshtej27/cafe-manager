@@ -28,6 +28,7 @@ const { getSetting: gs } = require('./db');
 let accCache = { at: 0, pc: '', staff: '' };
 const access = () => { if (Date.now() - accCache.at > 3000) accCache = { at: Date.now(), pc: gs('allow_pc_nets') || '', staff: gs('allow_staff_nets') || '' }; return accCache; };
 app.use((req, res, next) => {
+  if (req.path === '/site' || req.path.startsWith('/site/') || req.path.startsWith('/api/public/')) return next();
   if (req.path.startsWith('/api/replication') || req.path.startsWith('/socket.io')) return next();    // sockets are checked per namespace below
   if (req.path.startsWith('/api/client-files/')) { if (ipAllowed(access().pc, req.ip)) return next(); return res.status(403).type('text/plain').send('This network is not allowed.'); }   // PCs fetch files with their own token
   if (ipAllowed(access().staff, req.ip)) return next();
@@ -37,6 +38,7 @@ app.use(express.json({ limit: '2mb' }));
 app.use('/api/replication', require('./cluster').primaryRouter());
 app.use('/api', router);
 app.use('/api/consoles', require('./consoles').router);
+app.use('/site', express.static(path.join(__dirname, '..', 'website')));
 app.use(express.static(path.join(__dirname, '..', 'manager')));
 
 // HTTPS when a certificate exists (run `npm run cert`); plain HTTP otherwise.
