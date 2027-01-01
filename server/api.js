@@ -394,6 +394,12 @@ route('post', '/invoices/:id/refund', { admin: true }, (req) => {
 /* client orders (customer requests from lock-screen client) */
 route('post', '/orders/:id/accept', (req) => {
   const o = engine.orders.get(+req.params.id); if (!o) bad('Payment request not found', 404);
+  if (o.paid) {
+    engine.orders.delete(o.id);
+    engine.emitHost(o.hostId, 'toast', { text: 'Your paid food order was accepted by the counter.' });
+    audit(req.op.username, 'pinelabs.order-accepted', { orderId: o.id, invoiceId: o.invoiceId });
+    engine.changed(); return { ok: true, invoiceId: o.invoiceId };
+  }
   if (o.kind === 'topup') {
     needShift(req.op);
     const u = o.userId && engine.userRow(o.userId);
@@ -412,6 +418,7 @@ route('post', '/orders/:id/accept', (req) => {
 });
 route('post', '/orders/:id/reject', (req) => {
   const o = engine.orders.get(+req.params.id); if (!o) bad('Order not found', 404);
+  if (o.paid) bad('This order is already paid. Accept it or handle a refund from the invoice.', 409);
   engine.orders.delete(o.id); engine.emitHost(o.hostId, 'toast', { text: 'Your order was declined' });
   engine.changed(); return { ok: true };
 });

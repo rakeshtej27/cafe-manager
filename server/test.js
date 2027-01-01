@@ -327,5 +327,20 @@ const api = async (m, p, b) => {
   mgrSock.close(); pcB.close();
   // backup file is a valid database
   process.env.CAFE_BACKUP_DIR = require('os').tmpdir(); const f = await require('./backup').runBackup(); assert(require('fs').statSync(f).size > 4096, 'backup written');
+  // Pine Labs webhook signatures: raw body, timestamp and constant-time HMAC validation.
+  {
+    const crypto = require('crypto');
+    const pine = require('./pinelabs');
+    const secret = Buffer.from('pine-labs-test-secret').toString('base64');
+    process.env.PINELABS_WEBHOOK_SECRET = secret;
+    const raw = Buffer.from(JSON.stringify({ event: 'payment_link.processed', data: { status: 'PROCESSED' } }));
+    const webhookId = 'msg_test_webhook_1', timestamp = String(Math.floor(Date.now() / 1000));
+    const signature = crypto.createHmac('sha256', Buffer.from(secret, 'base64')).update(webhookId + '.' + timestamp + '.' + raw.toString('utf8')).digest('base64');
+    const headers = { 'webhook-id': webhookId, 'webhook-timestamp': timestamp, 'webhook-signature': 'v1,' + signature };
+    assert(pine.verify(raw, headers), 'valid Pine Labs webhook signature accepted');
+    assert(!pine.verify(raw, { ...headers, 'webhook-signature': 'v1,invalid' }), 'invalid Pine Labs webhook signature refused');
+    assert(!pine.verify(Buffer.from(raw.toString('utf8') + ' '), headers), 'modified Pine Labs webhook body refused');
+    delete process.env.PINELABS_WEBHOOK_SECRET;
+  }
   console.log('ALL TESTS PASSED'); process.exit(0);
 })().catch((e) => { console.error('FAILED', e); process.exit(1); });
