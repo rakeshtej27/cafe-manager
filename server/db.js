@@ -124,6 +124,8 @@ try { db.exec('ALTER TABLE hosts ADD COLUMN reserved INTEGER DEFAULT 0'); } catc
 try { db.exec('ALTER TABLE hosts ADD COLUMN reserved_note TEXT'); } catch (e) {}
 try { db.exec('ALTER TABLE hosts ADD COLUMN wallpaper TEXT'); } catch (e) {}      // NULL = use the cafe-wide wallpaper
 db.exec(`CREATE TABLE IF NOT EXISTS wallpapers (id INTEGER PRIMARY KEY, name TEXT NOT NULL, data TEXT NOT NULL, created INTEGER)`);
+db.exec(`CREATE TABLE IF NOT EXISTS cafe_payments (id INTEGER PRIMARY KEY, merchant_reference TEXT UNIQUE NOT NULL, provider_order_id TEXT UNIQUE, provider_link_id TEXT, host_id INTEGER, user_id INTEGER, kind TEXT NOT NULL, amount REAL NOT NULL, payload TEXT NOT NULL, status TEXT NOT NULL, created INTEGER NOT NULL, processed INTEGER)`);
+db.exec(`CREATE TABLE IF NOT EXISTS pinelabs_webhook_events (webhook_id TEXT PRIMARY KEY, received INTEGER NOT NULL)`);
 db.exec(`CREATE TABLE IF NOT EXISTS terms_log (id INTEGER PRIMARY KEY, ts INTEGER, user_id INTEGER, host_id INTEGER, version TEXT)`);
 db.exec(`CREATE TABLE IF NOT EXISTS reservations (
   id INTEGER PRIMARY KEY, customer_name TEXT NOT NULL, phone TEXT NOT NULL, email TEXT,
