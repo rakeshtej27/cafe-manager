@@ -73,8 +73,8 @@ Watch / remote support: live view of any PC; admins can also take control (mouse
 (processes, disk, network, system info). The customer sees a banner while it happens, and every action is in the audit log.
 Terms and conditions: edited under Setup > Terms; customers must accept on every login, acceptances are logged with the version.
 Wallpapers: built-in presets in a dropdown plus your own uploads, as the default or per PC, pushed live.
-Customer UI: full-screen checkout with separate wallet top-up and food ordering sections; quantity-based basket totals; UPI QR payment requests for both flows; product pictures keep their transparency and stay in sync.
-UPI payments: set the cafe's UPI ID under Setup > Billing. Customer QR requests remain pending until an operator verifies the payment in the UPI account and accepts the request in the manager. The customer's "I've made the payment" action is only a notice; it never credits the wallet or marks an order paid on its own.
+Customer UI: full-screen checkout with separate wallet top-up and food ordering sections; quantity-based basket totals; Pine Labs hosted checkout for both flows; product pictures keep their transparency and stay in sync.
+Pine Labs payments: wallet top-ups and food orders use Pine Labs hosted checkout. The server verifies signed `payment_link.processed` webhooks and checks the exact INR amount before crediting a wallet or creating a paid food invoice. Paid food orders are then sent to the staff queue; staff only accept/prepare the order and do not verify the payment. Duplicate webhook delivery is idempotent.
 Windows lockdown scripts: shell replacement, Task Manager / registry / cmd blocking, USB storage block, optional AutoHotkey key blocker (Win key, Alt+Esc, optionally Alt+Tab), Wake-on-LAN, HTTPS, per-PC secrets.
 
 ## Not included
@@ -84,3 +84,19 @@ block USB boot. The Windows and Linux lockdown scripts, the Electron client's ne
 Run the server on a trusted LAN only.
 
 See INSTALL.md for the full setup guide (HTTPS, enrollment, Windows lockdown, customer desktop).
+
+
+### Pine Labs automatic payments
+
+Configure these variables on the **server host only**. Do not commit credentials or paste them into source files.
+
+- `PINELABS_CLIENT_ID` — client ID from Pine Labs Online.
+- `PINELABS_CLIENT_SECRET` — client secret from Pine Labs Online.
+- `PINELABS_WEBHOOK_SECRET` — the webhook signing secret from Pine Labs Dashboard → Settings → Webhook (use the Base64-encoded value Pine Labs provides; it is distinct from the OAuth client secret unless Pine Labs explicitly tells you otherwise).
+- `PINELABS_ENV=sandbox` for UAT (default); set to `production` only after Pine Labs activates your merchant account.
+- `CAFE_PUBLIC_URL` — public HTTPS origin of this Cafe Manager server, e.g. `https://cafe.example.com`.
+- `PINELABS_BASE_URL` (optional) — override the API base URL if Pine Labs gives your account a different endpoint.
+
+In Pine Labs Dashboard, configure a webhook for `payment_link.processed` to `https://YOUR_PUBLIC_HOST/webhooks/pinelabs`. The server verifies Pine Labs' HMAC signature over the raw request body, checks the merchant reference, amount and INR currency, then processes the payment once. A browser redirect is not treated as proof of payment.
+
+The server must be reachable from Pine Labs over HTTPS for webhooks to arrive. Run UAT payments first and confirm the webhook arrives before switching to production. Pine Labs account activation, merchant eligibility and settlement terms are handled by Pine Labs.
