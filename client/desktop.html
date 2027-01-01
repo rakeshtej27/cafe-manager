@@ -273,7 +273,7 @@
 <section class="checkout" id="shop" aria-label="Cafe checkout">
   <header class="checkout-top">
     <div class="shop-brand"><div class="shop-mark" id="shopMark">CC</div><div><b id="shopCafe">Cafe counter</b><span>Customer checkout</span></div></div>
-    <div class="shop-session"><span id="shopCustomer">Signed in session</span><br><span>Secure UPI checkout · Staff verified</span></div>
+    <div class="shop-session"><span id="shopCustomer">Signed in session</span><br><span>Secure checkout · Pine Labs</span></div>
     <button class="shop-close" id="sclose" aria-label="Close checkout">×</button>
   </header>
   <div id="shopSections">
@@ -291,7 +291,7 @@
           <div class="wallet-card">
             <div class="shop-kicker">Wallet / Account credit</div>
             <h2>Add money to your account</h2>
-            <p>Choose a top-up amount. Your updated balance will appear after the payment is verified by the cafe team.</p>
+            <p>Choose a top-up amount. Your balance is credited automatically after Pine Labs confirms payment.</p>
             <div class="balance-big"><span>Current balance</span><b id="walletBalance">—</b></div>
             <label class="amount-label" for="topupAmount">Choose an amount (INR)</label>
             <div class="amount-pills">
@@ -303,11 +303,11 @@
             </div>
             <input class="custom-amount" id="topupAmount" type="number" min="1" max="50000" step="1" placeholder="Or enter a custom amount">
             <button class="shop-action" id="topupPay">Continue to payment</button>
-            <p class="shop-note">Top-ups are added only after a staff member confirms the successful transaction in the cafe's UPI account.</p>
+            <p class="shop-note">Your wallet is credited automatically after Pine Labs confirms payment.</p>
           </div>
           <aside class="wallet-aside">
-            <div><div class="aside-eyebrow">Simple, transparent payments</div><h3 class="aside-title">Your money stays yours.</h3><p class="aside-copy">Select an amount, scan the payment code with any UPI app, and keep the receipt available until the cafe team confirms it.</p></div>
-            <div class="aside-list"><div><i>1</i><span>Select a fixed or custom amount.</span></div><div><i>2</i><span>Scan the code and complete payment in your UPI app.</span></div><div><i>3</i><span>Staff verify the receipt and credit your account.</span></div></div>
+            <div><div class="aside-eyebrow">Simple, transparent payments</div><h3 class="aside-title">Your money stays yours.</h3><p class="aside-copy">Select an amount and complete payment on Pine Labs secure checkout. Your wallet updates automatically after confirmation.</p></div>
+            <div class="aside-list"><div><i>1</i><span>Select a fixed or custom amount.</span></div><div><i>2</i><span>Complete payment on Pine Labs checkout.</span></div><div><i>3</i><span>Your wallet is credited automatically.</span></div></div>
           </aside>
         </div>
       </section>
@@ -320,7 +320,7 @@
             <div class="cart-lines" id="cartLines"><div class="cart-empty">Your basket is empty. Add something from the menu to get started.</div></div>
             <div class="cart-total"><span>Total to pay</span><b class="num" id="total">₹0.00</b></div>
             <button class="shop-action" id="send" disabled>Continue to payment</button>
-            <p class="shop-note">Your order is sent to the counter after you continue. Staff will verify payment before confirming it.</p>
+            <p class="shop-note">After Pine Labs confirms payment, your order is automatically sent to the counter.</p>
           </aside>
         </div>
       </section>
@@ -334,16 +334,16 @@
         <h2 id="paymentTitle">Scan to pay</h2>
         <p id="paymentDescription">Scan this code using your preferred UPI app. Check the payee and amount before approving the transaction.</p>
         <div class="payment-amount num" id="paymentAmount">₹0.00</div>
-        <div class="payee">Pay to <b id="paymentUpi">UPI ID not configured</b></div>
-        <div class="payment-steps"><div><b>01</b><span>Open your UPI app and scan the code.</span></div><div><b>02</b><span>Confirm the payee and exact amount in the app.</span></div><div><b>03</b><span>Keep the payment receipt. The cafe team will verify it.</span></div></div>
+        <div class="payee"><b id="paymentUpi">Secure payment powered by Pine Labs</b></div>
+        <div class="payment-steps"><div><b>01</b><span>Open Pine Labs secure checkout.</span></div><div><b>02</b><span>Choose UPI or another available payment method.</span></div><div><b>03</b><span>Payment is confirmed automatically by the server.</span></div></div>
       </div>
       <div class="qr-panel">
-        <h3>Scan with any UPI app</h3><p>One-time payment request · Amount fixed</p>
-        <div class="qr-code" id="qrCode"><div class="qr-error">Preparing your payment code…</div></div>
-        <a class="upi-open" id="upiOpen" href="#" hidden>Open UPI app on this device</a>
+        <h3>Complete your payment</h3><p>Secure, one-time checkout · Amount fixed</p>
+        <div class="qr-code" id="qrCode"><div class="qr-error">Preparing secure checkout…</div></div>
+        <a class="upi-open" id="upiOpen" href="#" target="_blank" rel="noopener" hidden>Open Pine Labs secure checkout</a>
         <div class="pay-status" id="payStatus" role="status">Waiting for you to complete payment.</div>
-        <button class="pay-confirm" id="paidBtn">I've made the payment</button>
-        <p class="shop-muted">This button does not confirm payment or update your balance. Staff must verify the transaction first.</p>
+        
+        <p class="shop-muted">Do not close this screen until checkout has opened. Your order or wallet updates only after server-side confirmation.</p>
       </div>
     </div>
   </section>
@@ -432,8 +432,8 @@ function drawShop(){
   $('cartLines').innerHTML=lines||'<div class="cart-empty">Your basket is empty. Add something from the menu to get started.</div>';
   $('cartCount').textContent=count+' '+(count===1?'item':'items');
   $('total').textContent=fmt(shopTotal());
-  $('send').disabled=!count||!info.upiId;
-  $('send').textContent=info.upiId?'Continue to payment':'UPI payment not configured';
+  $('send').disabled=!count;
+  $('send').textContent='Continue to payment';
 }
 function drawCheckout(){
   const cafeName=(info.cafe||'Cafe counter').trim()||'Cafe counter';
@@ -443,35 +443,24 @@ function drawCheckout(){
   $('shopCustomer').textContent=sess?(sess.name||sess.username||'Customer session'):'Customer session';
   $('shopBalance').textContent=shopBalance();
   $('walletBalance').textContent=shopBalance();
-  $('topupPay').disabled=!sess||!!sess.free||!info.upiId;
-  $('topupPay').textContent=!info.upiId?'UPI payment not configured':(!sess||sess.free?'Sign in to add money':'Continue to payment');
+  $('topupPay').disabled=!sess||!!sess.free;
+  $('topupPay').textContent=!sess||sess.free?'Sign in to add money':'Continue to payment';
   drawShop();
 }
 function openShop(tab='food'){closeMenu();$('shop').classList.add('on');pendingPayment=null;setShopTab(tab)}
 function closeShop(){$('shop').classList.remove('on');pendingPayment=null}
-function upiUri(kind,amount,orderId){
-  const q=new URLSearchParams({pa:info.upiId,pn:(info.cafe||'Cafe').slice(0,50),am:Number(amount).toFixed(2),cu:'INR',tn:(kind==='topup'?'Wallet recharge':'Food order')+' #'+orderId});
-  return 'upi://pay?'+q.toString();
-}
-function showPayment(kind,amount,orderId){
-  pendingPayment={kind,amount,orderId,uri:upiUri(kind,amount,orderId)};
+function showPayment(kind,amount,paymentUrl){
+  pendingPayment={kind,amount,paymentUrl};
   $('shopSections').hidden=true;$('paymentScreen').hidden=false;
-  $('paymentKicker').textContent=kind==='topup'?'Wallet recharge · Payment request':'Food order · Payment request';
+  $('paymentKicker').textContent=kind==='topup'?'Wallet recharge · Pine Labs':'Food order · Pine Labs';
   $('paymentTitle').textContent=kind==='topup'?'Add money to your wallet':'Your order is almost ready';
-  $('paymentDescription').textContent=kind==='topup'?'Scan this code and pay the selected amount. Your balance changes only after the cafe team verifies the transaction.':'Scan this code and pay the exact total for your selected items. The cafe team will verify payment before accepting the order.';
+  $('paymentDescription').textContent=kind==='topup'?'Complete the secure Pine Labs payment. Your wallet is credited automatically when payment is confirmed.':'Complete the secure Pine Labs payment. Your order is sent to the counter automatically after confirmation.';
   $('paymentAmount').textContent=fmt(amount);
-  $('paymentUpi').textContent=info.upiId||'UPI ID not configured';
-  $('payStatus').textContent='Payment request created. Waiting for you to complete payment.';
-  $('paidBtn').disabled=false;$('paidBtn').textContent="I've made the payment";
-  $('upiOpen').href=pendingPayment.uri;$('upiOpen').hidden=false;
-  if(!info.upiId||typeof qrcode!=='function'){
-    $('qrCode').innerHTML='<div class="qr-error">A payment code cannot be created. Ask staff to configure the cafe UPI ID.</div>';
-    $('upiOpen').hidden=true;return;
-  }
-  try{
-    const qr=qrcode(0,'M');qr.addData(pendingPayment.uri);qr.make();
-    $('qrCode').innerHTML=qr.createSvgTag({cellSize:5,margin:4,scalable:true});
-  }catch(e){$('qrCode').innerHTML='<div class="qr-error">Could not create the payment code. Please ask staff for help.</div>';$('upiOpen').hidden=true}
+  $('paymentUpi').textContent='Secure payment powered by Pine Labs';
+  $('payStatus').textContent='Waiting for payment confirmation from Pine Labs.';
+  $('qrCode').innerHTML='<div class="qr-error">Use the secure Pine Labs checkout link below.</div>';
+  $('upiOpen').href=paymentUrl;$('upiOpen').hidden=false;
+  $('upiOpen').textContent='Open secure Pine Labs checkout';
 }
 $('shopbtn').onclick=()=>{$('shop').classList.contains('on')?closeShop():openShop('food')};
 $('sclose').onclick=closeShop;
@@ -490,25 +479,19 @@ $('topupAmount').addEventListener('input',()=>document.querySelectorAll('[data-t
 $('topupPay').onclick=async()=>{
   const amount=Number($('topupAmount').value);
   if(!Number.isFinite(amount)||amount<1||amount>50000){toast('Enter an amount from ₹1 to ₹50,000');return}
-  if(!info.upiId){toast('Ask staff to configure the cafe UPI ID');return}
+  
   $('topupPay').disabled=true;
-  try{const r=await cafe.topup(amount);if(r&&r.ok&&r.order)showPayment('topup',r.order.amount,r.order.id);else toast((r&&r.error)||'Could not create the recharge request')}
+  try{const r=await cafe.topup(amount);if(r&&r.ok&&r.paymentUrl)showPayment('topup',r.amount,r.paymentUrl);else toast((r&&r.error)||'Could not create the recharge request')}
   catch(e){toast('Could not reach the cafe server')}
   finally{drawCheckout()}
 };
 $('send').onclick=async()=>{
   const items=Object.entries(cart).map(([productId,qty])=>({productId:+productId,qty}));
   if(!items.length)return;
-  if(!info.upiId){toast('Ask staff to configure the cafe UPI ID');return}
   $('send').disabled=true;
-  try{const r=await cafe.order(items,'upi');if(r&&r.ok&&r.order){cart={};showPayment('food',r.order.total,r.order.id)}else toast((r&&r.error)||'Could not send the order')}
+  try{const r=await cafe.order(items,'upi');if(r&&r.ok&&r.paymentUrl){cart={};showPayment('food',r.amount,r.paymentUrl)}else toast((r&&r.error)||'Could not start checkout')}
   catch(e){toast('Could not reach the cafe server')}
   finally{drawCheckout()}
-};
-$('paidBtn').onclick=()=>{
-  if(!pendingPayment)return;
-  $('payStatus').textContent='Thanks. Your payment is awaiting staff verification. Your account or food order will update after the cafe confirms the transaction.';
-  $('paidBtn').disabled=true;$('paidBtn').textContent='Awaiting staff verification';
 };
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMenu();closeShop()}});
 document.addEventListener('contextmenu',e=>e.preventDefault());
