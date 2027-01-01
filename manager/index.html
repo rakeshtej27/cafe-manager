@@ -147,11 +147,11 @@ async function loadLookups(){
  [lookups.groups,lookups.hgroups,lookups.packages,lookups.products,lookups.pgroups]=await Promise.all([g('/user-groups'),g('/host-groups'),g('/packages'),g('/products'),g('/product-groups')])}
 
 /* ---------- shell ---------- */
-const TABS=[['hosts','Computers'],['console','Console desk'],['users','Users'],['pos','Sales'],['register','Register'],['bills','Bills'],['reports','Reports','a'],['admin','Setup','a']];
+const TABS=[['hosts','Computers'],['console','Console desk'],['users','Users'],['pos','Sales'],['register','Register'],['bills','Bills'],['website','Website & bookings'],['reports','Reports','a'],['admin','Setup','a']];
 function draw(){
  $('#nav').innerHTML=`<h2>${esc(cfg.cafe_name||'Cafe')}</h2>`+TABS.filter(t=>!t[2]||me.role==='admin').map(t=>`<button data-tab="${t[0]}" aria-current="${tab===t[0]}">${t[1]}</button>`).join('')
   +`<div class="sp"></div><button id="snd">${muted?'Sound off':'Sound on'}</button><div class="muted" style="padding:0 12px">${esc(me.username)} (${me.role})<br>${shift?'Shift open':'No shift'}</div><button id="pw">Change password</button><button id="lo">Sign out</button>`;
- ({hosts:renderHosts,console:()=>{location.href='/consoles.html'},users:renderUsers,pos:renderPos,register:renderRegister,bills:renderBills,reports:renderReports,admin:renderAdmin})[tab]()}
+ ({hosts:renderHosts,console:()=>{location.href='/consoles.html'},users:renderUsers,pos:renderPos,register:renderRegister,bills:renderBills,website:renderWebsite,reports:renderReports,admin:renderAdmin})[tab]()}
 $('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.tab){tab=b.dataset.tab;draw()}
  else if(b.id==='lo')logout();
@@ -324,6 +324,82 @@ async function renderSetup(){
  const c=SETUP[setupTab];const rows=await api('get',c.path);main._rows=rows;
  await loadLookups();
  $('#sbody').innerHTML=`<div class="bar"><h3>${setupTab}</h3><span class="grow"></span>${setupTab==='Computers'?'':`<button class="pri" data-s="new">Add</button>`}</div><div class="wrapx"><table><tr>${c.cols.map(x=>`<th>${x[1]}</th>`).join('')}<th></th></tr>${rows.map(r=>`<tr>${c.cols.map(([k,,f])=>`<td>${f==='img'?(r[k]?`<img class="thumb" alt="" src="${r[k]}">`:'<span class="thumb"></span>'):f==='$'?cur(r[k]):typeof r[k]==='boolean'||(k.match(/enabled|disabled|allow_/)&&(r[k]===0||r[k]===1))?(r[k]?'Yes':'No'):esc(r[k]??'')}</td>`).join('')}<td><div class="row"><button data-s="edit" data-id="${r.id}">Edit</button>${c.noDel?'':`<button class="dng" data-s="del" data-id="${r.id}">Delete</button>`}</div></td></tr>`).join('')}</table></div>`}
+
+/* ---------- public website editor + reservation desk ---------- */
+async function renderWebsite(){
+ const main=$('#main');
+ main.innerHTML=`<div class="bar"><div class="grow"><h2>Website & reservations</h2><div class="muted">Manage the public venue page and bookings from one place.</div></div><button id="webRefresh">Refresh</button><a class="lnk" href="/site/" target="_blank" rel="noopener">Open public website ↗</a></div>
+ <div class="bar" id="webTabs"><button class="pri" data-pane="reservations">Reservations</button><button data-pane="content">Website content</button></div>
+ <div id="webBody"></div>`;
+ let pane='reservations', content={};
+ const body=()=>$('#webBody');
+ const drawPane=async()=>{
+  $('#webTabs').querySelectorAll('button').forEach(b=>b.classList.toggle('pri',b.dataset.pane===pane));
+  if(pane==='reservations'){
+   body().innerHTML=`<div class="bar"><div class="grow"><h3>Reservation desk</h3><span class="muted">Website bookings and staff-entered offline bookings.</span></div><button class="pri" id="newOffline">＋ New offline booking</button></div><div id="reservationRows" class="stack">Loading reservations…</div>`;
+   await loadReservations();
+  }else{
+   if(me.role!=='admin'){body().innerHTML='<div class="card">Only an administrator can edit public website content.</div>';return}
+   const s=await api('get','/settings');try{content=JSON.parse(s.website_content||'{}')}catch(e){content={}}
+   const v=(k)=>esc(content[k]||'');
+   body().innerHTML=`<form id="websiteContentForm" class="stack" style="max-width:900px">
+    <div class="card"><h3>Venue identity</h3><div class="cards" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
+     <label>Website / venue name<input name="name" maxlength="60" required value="${v('name')}"></label>
+     <label>Contact phone<input name="phone" maxlength="160" value="${v('phone')}"></label>
+     <label>Contact email<input name="email" type="email" maxlength="160" value="${v('email')}"></label>
+     <label>Opening hours<input name="hours" maxlength="160" value="${v('hours')}" placeholder="Mon–Sun · 10am–11pm"></label>
+    </div><label>Tagline<textarea name="tagline" rows="2" maxlength="1000">${v('tagline')}</textarea></label><label>Full address<textarea name="address" rows="2" maxlength="1000">${v('address')}</textarea></label></div>
+    <div class="card"><h3>Pricing</h3><div class="cards" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">
+     <label>Hourly price<input name="hourlyPrice" value="${v('hourlyPrice')}" placeholder="e.g. ₹100"></label>
+     <label>Day pass price<input name="dayPrice" value="${v('dayPrice')}" placeholder="e.g. ₹499"></label>
+     <label>Squad price<input name="squadPrice" value="${v('squadPrice')}" placeholder="e.g. ₹349"></label>
+    </div></div>
+    <div class="card"><h3>Offers</h3><p class="muted">One JSON object per item: title, detail, meta.</p><textarea name="offers" rows="6" spellcheck="false">${esc(JSON.stringify(content.offers||[],null,2))}</textarea></div>
+    <div class="card"><h3>Events</h3><p class="muted">One JSON object per item: title, detail, meta, type.</p><textarea name="events" rows="6" spellcheck="false">${esc(JSON.stringify(content.events||[],null,2))}</textarea></div>
+    <div class="row"><button class="pri" type="submit">Save website content</button><span class="muted">Changes appear on the public website after refresh.</span></div><div id="websiteSaveStatus" class="muted" role="status"></div>
+   </form>`;
+   $('#websiteContentForm').onsubmit=async e=>{
+    e.preventDefault();const form=e.currentTarget,fd=new FormData(form),next={};
+    for(const k of ['name','phone','email','hours','tagline','address','hourlyPrice','dayPrice','squadPrice'])next[k]=String(fd.get(k)||'').trim();
+    try{next.offers=JSON.parse(fd.get('offers')||'[]');next.events=JSON.parse(fd.get('events')||'[]');if(!Array.isArray(next.offers)||!Array.isArray(next.events))throw new Error('Offers and events must be JSON arrays.');
+     await api('put','/settings',{website_content:next});$('#websiteSaveStatus').textContent='Website content saved.';toast('Website content saved');
+    }catch(err){$('#websiteSaveStatus').textContent=err.message}
+   };
+  }
+ };
+ async function loadReservations(){
+  const target=$('#reservationRows');if(!target)return;
+  try{const rows=await api('get','/reservations');if(!rows.length){target.innerHTML='<div class="card muted">No reservations yet.</div>';return}
+   target.innerHTML='<div style="overflow:auto"><table><thead><tr><th>When</th><th>Customer</th><th>PC</th><th>Contact</th><th>Source</th><th>Status</th><th></th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+esc(new Date(r.start_at).toLocaleString())+'<br><small class="muted">'+esc(new Date(r.end_at).toLocaleTimeString())+'</small></td><td><b>'+esc(r.customer_name)+'</b><br><small class="muted">'+esc(r.notes||'')+'</small></td><td>'+esc(r.host_name)+'</td><td>'+esc(r.phone)+(r.email?'<br>'+esc(r.email):'')+'</td><td>'+esc(r.source)+'</td><td><span class="chip">'+esc(r.status)+'</span></td><td>'+(r.status==='confirmed'?'<button class="dng" data-cancel="'+r.id+'">Cancel</button>':'')+'</td></tr>').join('')+'</tbody></table></div>';
+  }catch(err){target.innerHTML='<div class="card" style="color:var(--bad)">'+esc(err.message)+'</div>'}
+ }
+ async function offlineForm(){
+  const allHosts=await api('get','/hosts');
+  const hosts=allHosts.filter(h=>!h.maintenance&&!h.reserved);
+  if(!hosts.length)throw new Error('There are no bookable PCs. Check the Computers screen.');
+  const tomorrow=new Date(Date.now()+24*60*60*1000);
+  const dateValue=[tomorrow.getFullYear(),String(tomorrow.getMonth()+1).padStart(2,'0'),String(tomorrow.getDate()).padStart(2,'0')].join('-');
+  modal('Create offline reservation',[
+   {k:'name',label:'Customer name'},{k:'phone',label:'Phone number'},
+   {k:'email',label:'Email (optional)'},{k:'date',label:'Date',type:'date',value:dateValue},
+   {k:'time',label:'Start time',type:'time',value:'10:00'},
+   {k:'durationMinutes',label:'Duration (minutes)',type:'number',value:'60'},
+   {k:'hostId',label:'PC / station',type:'select',options:hosts.map(h=>[String(h.id),h.name]),value:String(hosts[0].id)},
+   {k:'notes',label:'Notes',type:'textarea'}
+  ],async v=>{
+   if(!v.date||!v.time)throw new Error('Choose a date and start time.');
+   const startAt=new Date(v.date+'T'+v.time).toISOString();
+   await api('post','/reservations',{name:v.name,phone:v.phone,email:v.email,hostId:Number(v.hostId),startAt,durationMinutes:Number(v.durationMinutes),notes:v.notes});
+   toast('Offline reservation created');await loadReservations();
+  });
+ }
+ $('#webTabs').onclick=e=>{const b=e.target.closest('[data-pane]');if(!b)return;pane=b.dataset.pane;drawPane()};
+ $('#webRefresh').onclick=()=>drawPane();
+ body().onclick=async e=>{const b=e.target.closest('[data-cancel]');if(!b)return;if(!confirm('Cancel this reservation?'))return;try{await api('delete','/reservations/'+b.dataset.cancel);toast('Reservation cancelled');await loadReservations()}catch(err){toast(err.message)}};
+ body().addEventListener('click',e=>{if(e.target.closest('#newOffline'))offlineForm().catch(err=>toast(err.message))});
+ await drawPane();
+}
+
 async function renderAdmin(){
  main.innerHTML=`<div class="bar" id="stabs">${[...Object.keys(SETUP),'Brand & ordering','Billing','Terms','Wallpapers','Network','LanCache','Permissions','Cluster','Settings','Audit log'].map(t=>`<button class="${t===setupTab?'pri':''}" data-st="${t}">${t}</button>`).join('')}</div><div id="sbody"></div>`;
  if(setupTab==='Brand & ordering'){

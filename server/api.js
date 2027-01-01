@@ -871,12 +871,117 @@ route('post', '/hosts/:id/diag', { perm: 'diag' }, async (req) => {
   return r;
 });
 
+
+/* ---------- public gaming lounge website and reservations ---------- */
+function websiteContent() {
+  try { const v = JSON.parse(getSetting('website_content') || '{}'); return v && typeof v === 'object' ? v : {}; }
+  catch (_) { return {}; }
+}
+function reservationInput(b, source) {
+  const name = String(b.name || b.customerName || '').trim().slice(0, 100);
+  const phone = String(b.phone || '').trim();
+  const email = String(b.email || '').trim().slice(0, 160);
+  const hostId = Number(b.hostId);
+  const startAt = String(b.startAt || '');
+  const startMs = Date.parse(startAt);
+  const duration = Number(b.durationMinutes || 60);
+  const notes = String(b.notes || '').trim().slice(0, 1000);
+  if (!name) bad('Customer name is required');
+  if (!/^\+?[0-9 ()-]{7,20}$/.test(phone)) bad('Enter a valid phone number');
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) bad('Enter a valid email address');
+  if (!Number.isInteger(hostId) || hostId < 1) bad('Choose a PC');
+  if (!Number.isFinite(startMs) || !/(Z|[+-]\d{2}:?\d{2})$/i.test(startAt)) bad('Choose a valid date and time');
+  if (startMs < Date.now() - 5 * 60 * 1000) bad('Reservations must be in the future');
+  if (startMs > Date.now() + 366 * 24 * 60 * 60 * 1000) bad('Reservations can only be made up to one year ahead');
+  if (!Number.isInteger(duration) || duration < 30 || duration > 720 || duration % 30) bad('Choose a duration from 30 minutes to 12 hours in 30-minute steps');
+  return { name, phone, email: email || null, hostId, startAt: new Date(startMs).toISOString(),
+    endAt: new Date(startMs + duration * 60000).toISOString(), notes: notes || null, source };
+}
+function createReservation(b, source, actor) {
+  const v = reservationInput(b, source);
+  return db.transaction(() => {
+    const host = db.prepare('SELECT id,name,maintenance,reserved FROM hosts WHERE id=?').get(v.hostId);
+    if (!host) bad('That PC no longer exists', 404);
+    if (host.maintenance) bad('That PC is under maintenance. Choose another PC.', 409);
+    if (host.reserved) bad('That PC is marked unavailable. Choose another PC.', 409);
+    const conflict = db.prepare("SELECT id FROM reservations WHERE host_id=? AND status='confirmed' AND start_at < ? AND end_at > ? LIMIT 1")
+      .get(v.hostId, v.endAt, v.startAt);
+    if (conflict) bad('That PC is already booked for part of this time. Choose another PC or time.', 409);
+    const live = engine.live.get(v.hostId);
+    if (live && live.online && live.sessionId && Date.parse(v.startAt) < Date.now() + 2 * 60 * 60 * 1000)
+      bad('That PC is currently in use and cannot be guaranteed for a booking starting within two hours.', 409);
+    const id = db.prepare("INSERT INTO reservations(customer_name,phone,email,host_id,start_at,end_at,status,source,notes,created_by,created_at) VALUES(?,?,?,?,?,?,'confirmed',?,?,?,?)")
+      .run(v.name, v.phone, v.email, v.hostId, v.startAt, v.endAt, v.source, v.notes, actor || 'website', now()).lastInsertRowid;
+    return db.prepare('SELECT r.*,h.name host_name FROM reservations r JOIN hosts h ON h.id=r.host_id WHERE r.id=?').get(id);
+  })();
+}
+function availableReservationHosts(startAt, durationMinutes) {
+  const startMs = Date.parse(String(startAt || '')), duration = Number(durationMinutes || 60);
+  if (!Number.isFinite(startMs) || !/(Z|[+-]\d{2}:?\d{2})$/i.test(String(startAt || '')) ||
+      !Number.isInteger(duration) || duration < 30 || duration > 720 || duration % 30) bad('Choose a valid date, time and duration');
+  const endAt = new Date(startMs + duration * 60000).toISOString();
+  return db.prepare('SELECT id,name FROM hosts WHERE maintenance=0 AND COALESCE(reserved,0)=0 ORDER BY name').all()
+    .filter(h => {
+      const conflict = db.prepare("SELECT 1 FROM reservations WHERE host_id=? AND status='confirmed' AND start_at < ? AND end_at > ? LIMIT 1").get(h.id, endAt, new Date(startMs).toISOString());
+      if (conflict) return false;
+      const live = engine.live.get(h.id);
+      return !(live && live.online && live.sessionId && startMs < Date.now() + 2 * 60 * 60 * 1000);
+    });
+}
+const publicBookingHits = new Map();
+function publicRateLimit(req, res, next) {
+  const key = req.ip || 'unknown', t = Date.now(), old = publicBookingHits.get(key) || [];
+  const recent = old.filter(x => t - x < 15 * 60 * 1000);
+  if (recent.length >= 8) return res.status(429).json({ error: 'Too many booking attempts. Please try again in 15 minutes.' });
+  recent.push(t); publicBookingHits.set(key, recent); next();
+}
+router.get('/public/website', (_req, res) => {
+  const s = allSettings();
+  res.json({ content: websiteContent(), currency: s.currency || '₹', cafeName: s.cafe_name || 'Gaming lounge' });
+});
+router.get('/public/availability', (req, res) => {
+  try { res.json({ hosts: availableReservationHosts(req.query.startAt, req.query.durationMinutes) }); }
+  catch (e) { res.status(e.code || 400).json({ error: e.message }); }
+});
+router.post('/public/reservations', publicRateLimit, (req, res) => {
+  try {
+    const r = createReservation(req.body || {}, 'website', 'website');
+    audit('website', 'reservation.create', { id: r.id, host_id: r.host_id, start_at: r.start_at });
+    res.status(201).json({ ok: true, reservation: { id: r.id, name: r.customer_name, host: r.host_name, startAt: r.start_at, endAt: r.end_at, status: r.status } });
+  } catch (e) { res.status(e.code || 400).json({ error: e.message || 'Could not create reservation' }); }
+});
+
+/* ---------- operator reservation desk ---------- */
+route('get', '/reservations', () => db.prepare("SELECT r.*,h.name host_name FROM reservations r JOIN hosts h ON h.id=r.host_id ORDER BY CASE WHEN r.status='confirmed' THEN 0 ELSE 1 END, r.start_at DESC LIMIT 1000").all());
+route('post', '/reservations', (req) => {
+  const r = createReservation(req.body || {}, 'offline', req.op.username);
+  audit(req.op.username, 'reservation.create', { id: r.id, host_id: r.host_id, start_at: r.start_at, source: 'offline' });
+  return r;
+});
+route('delete', '/reservations/:id', (req) => {
+  const r = db.prepare("SELECT * FROM reservations WHERE id=? AND status='confirmed'").get(+req.params.id);
+  if (!r) bad('Active reservation not found', 404);
+  db.prepare("UPDATE reservations SET status='cancelled',cancelled_at=?,cancelled_by=? WHERE id=?").run(now(), req.op.username, r.id);
+  audit(req.op.username, 'reservation.cancel', { id: r.id, customer: r.customer_name });
+  return { ok: true };
+});
+
 /* ---------- admin: settings, operators, audit ---------- */
 route('get', '/settings', (req) => visibleSettings(req.op));
 route('put', '/settings', { admin: true }, (req) => {
   const b = req.body || {};
   if (b.wallpaper !== undefined && !wallpaperOk(b.wallpaper)) bad('Unknown wallpaper');
   if (b.terms_text !== undefined && String(b.terms_text).length > 20000) bad('Terms are too long');
+  if (b.website_content !== undefined) {
+    let w; try { w = typeof b.website_content === 'string' ? JSON.parse(b.website_content) : b.website_content; } catch (_) { bad('Website content must be valid JSON'); }
+    if (!w || typeof w !== 'object' || Array.isArray(w)) bad('Website content is invalid');
+    const fields = ['name','tagline','address','phone','email','hours','hourlyPrice','dayPrice','squadPrice'];
+    for (const k of fields) { w[k] = String(w[k] ?? '').trim(); if (w[k].length > (k === 'tagline' || k === 'address' ? 1000 : 160)) bad('Website field is too long: ' + k); }
+    if (!w.name || w.name.length > 60) bad('Website name must be 1–60 characters');
+    if (w.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(w.email)) bad('Website email is invalid');
+    for (const k of ['offers','events']) { if (!Array.isArray(w[k]) || w[k].length > 20) bad('Website ' + k + ' must contain up to 20 entries'); w[k] = w[k].map(x => ({ title:String(x.title||'').trim().slice(0,100), detail:String(x.detail||'').trim().slice(0,300), meta:String(x.meta||'').trim().slice(0,100), type:String(x.type||'').trim().slice(0,40) })).filter(x => x.title); }
+    b.website_content = JSON.stringify(w);
+  }
   if (b.cafe_name !== undefined) { b.cafe_name = String(b.cafe_name).trim(); if (!b.cafe_name || b.cafe_name.length > 60 || /[\r\n\0]/.test(b.cafe_name)) bad('Cafe name must be 1–60 characters'); }
   if (b.order_theme !== undefined && !['premium-dark', 'fresh-bright'].includes(String(b.order_theme))) bad('Choose Premium dark or Fresh and bright');
   for (const [k, v] of Object.entries(b)) if (k in allSettings() && k !== 'repl_key' && k !== 'staff_pc_pass') setSetting(k, v);

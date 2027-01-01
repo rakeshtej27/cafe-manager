@@ -299,6 +299,31 @@ const api = async (m, p, b) => {
     const lf = await api('get', '/lancache/files'); assert(/CACHE_DISK_SIZE=20g/.test(lf.env) && /LANCACHE_IP=192.168.1.20/.test(lf.env) && /UPSTREAM_DNS=8.8.8.8;1.1.1.1/.test(lf.env) && /lancachenet\/monolithic/.test(lf.compose) && /docker compose up -d/.test(lf.script), 'lancache files generated from the settings');
     const lcs = await api('get', '/lancache'); assert(lcs.size_gb === 20 && lcs.status && lcs.status.working === false, 'status probe reports a missing cache as not working');
   }
+  // Public website content + reservation lifecycle (public booking -> manager list -> cancel).
+  const webContent = { name:'Test Arena', tagline:'Test venue', address:'Test address', phone:'+919999999999', email:'test@example.com', hours:'10am–10pm', hourlyPrice:'₹100', dayPrice:'₹500', squadPrice:'₹300', offers:[{title:'Test offer',detail:'Test detail',meta:'Today'}], events:[{title:'Test event',detail:'Test detail',meta:'Tomorrow',type:'Community'}] };
+  r = await api('put', '/settings', { website_content:webContent }); assert.equal(r.status, 200, 'website content settings save'); assert.equal(JSON.parse(r.website_content).name, 'Test Arena', 'website content is persisted');
+  const publicSite = await (await fetch(base + '/api/public/website')).json();
+  assert.equal(publicSite.content.name, 'Test Arena', 'public website receives saved venue name');
+  assert.equal(publicSite.content.offers[0].title, 'Test offer', 'public website receives saved offers');
+  const reservationHosts = await api('get', '/hosts'); assert(reservationHosts.length, 'at least one PC exists for reservation test');
+  const bookingHost = reservationHosts.find(h => !h.maintenance && !h.reserved) || reservationHosts[0];
+  const bookingStart = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+  const publicAvailability = await (await fetch(base + '/api/public/availability?startAt=' + encodeURIComponent(bookingStart) + '&durationMinutes=60')).json();
+  assert(publicAvailability.hosts.some(h => h.id === bookingHost.id), 'public availability includes a bookable PC');
+  let publicBookingResponse = await fetch(base + '/api/public/reservations', { method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({name:'Website Guest',phone:'+919876543210',email:'guest@example.com',hostId:bookingHost.id,startAt:bookingStart,durationMinutes:60,notes:'Public booking test'}) });
+  let publicBooking = await publicBookingResponse.json();
+  assert.equal(publicBookingResponse.status, 201, 'public booking is created');
+  const overlapResponse = await fetch(base + '/api/public/reservations', { method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({name:'Duplicate Guest',phone:'+919876543211',hostId:bookingHost.id,startAt:bookingStart,durationMinutes:60}) });
+  assert.equal(overlapResponse.status, 409, 'overlapping booking is rejected');
+  const managerReservations = await api('get', '/reservations');
+  assert(managerReservations.some(x => x.id === publicBooking.reservation.id && x.source === 'website'), 'website booking appears in manager reservation list');
+  r = await api('delete', '/reservations/' + publicBooking.reservation.id); assert(r.ok, 'manager can cancel a website reservation');
+  const cancelledRows = await api('get', '/reservations');
+  assert.equal(cancelledRows.find(x => x.id === publicBooking.reservation.id).status, 'cancelled', 'cancel is recorded without deleting history');
+  const offlineStart = new Date(Date.now() + 48 * 60 * 60 * 1000).toISOString();
+  r = await api('post', '/reservations', {name:'Walk-in Guest',phone:'+919876543212',hostId:bookingHost.id,startAt:offlineStart,durationMinutes:90,notes:'Offline reservation test'});
+  assert(r.id && r.source === 'offline', 'staff manager can create an offline reservation');
+  await api('delete', '/reservations/' + r.id);
   mgrSock.close(); pcB.close();
   // backup file is a valid database
   process.env.CAFE_BACKUP_DIR = require('os').tmpdir(); const f = await require('./backup').runBackup(); assert(require('fs').statSync(f).size > 4096, 'backup written');
