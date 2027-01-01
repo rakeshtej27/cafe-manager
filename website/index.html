@@ -247,7 +247,7 @@
       </a>
       <button class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="navLinks">Menu</button>
       <nav class="nav-links" id="navLinks" aria-label="Main navigation">
-        <a href="#experience">The floor</a><a href="#passes">Passes</a><a href="#events">Events</a><a href="#gallery">The space</a><a class="nav-cta" href="#book">Book a station ↗</a>
+        <a href="#experience">The floor</a><a href="#passes">Passes</a><a href="#offers">Offers</a><a href="#events">Events</a><a href="#gallery">The space</a><a class="nav-cta" href="#book">Book a station ↗</a>
       </nav>
     </div>
   </header>
@@ -307,14 +307,17 @@
       </div>
     </section>
 
+    <section id="offers">
+      <div class="wrap">
+        <div class="section-top"><div><span class="eyebrow">Limited-time drops</span><h2>Play more.<br><span>Save more.</span></h2></div><p>Current offers published by the venue. Check the details and dates before you book.</p></div>
+        <div class="pricing-grid" id="offersList"><p class="muted">Loading current offers…</p></div>
+      </div>
+    </section>
+
     <section id="events">
       <div class="wrap event-layout">
         <div class="event-aside"><span class="eyebrow">More than matchmaking</span><h2>Play it<br>together.</h2><p>Community nights, tournaments and special sessions belong here. Replace the sample event labels with confirmed dates before publishing.</p></div>
-        <div class="event-list">
-          <article class="event"><span class="event-date">FRI / 01</span><div><h3>Competitive night</h3><p>Add game title, start time and entry details</p></div><span class="event-type">Tournament</span></article>
-          <article class="event"><span class="event-date">SAT / 02</span><div><h3>Squad session</h3><p>Add your co-op game, time and booking details</p></div><span class="event-type">Community</span></article>
-          <article class="event"><span class="event-date">SUN / 03</span><div><h3>Try something new</h3><p>Add your VR, racing or launch event details</p></div><span class="event-type">Special</span></article>
-        </div>
+        <div class="event-list" id="eventList"><p class="muted">Loading venue events…</p></div>
       </div>
     </section>
 
@@ -329,7 +332,7 @@
 
     <section class="booking" id="book">
       <div class="wrap">
-        <div class="section-top"><div><span class="eyebrow">Lock in your session</span><h2>See you<br><span>in game.</span></h2></div><p>Send a booking enquiry. The form prepares an email only after you configure the venue contact address below.</p></div>
+        <div class="section-top"><div><span class="eyebrow">Lock in your session</span><h2>See you<br><span>in game.</span></h2></div><p>Choose a real PC and time slot. A successful booking is saved immediately and appears in the manager console.</p></div>
         <div class="booking-shell">
           <aside class="booking-copy">
             <span class="eyebrow">Find the arena</span><h2>Make your<br>next move.</h2>
@@ -337,11 +340,13 @@
             <div class="contact-list"><div><span>↗</span><strong id="address">Add your venue address</strong></div><div><span>↗</span><strong id="phone">Add your contact number</strong></div><div><span>↗</span><strong id="hours">Add your opening hours</strong></div></div>
           </aside>
           <form class="booking-form" id="bookingForm">
-            <div class="form-grid"><label>Your name<input name="name" autocomplete="name" placeholder="Player name" required></label><label>Email address<input name="email" type="email" autocomplete="email" placeholder="you@example.com" required></label></div>
+            <div class="form-grid"><label>Your name<input name="name" autocomplete="name" maxlength="100" placeholder="Player name" required></label><label>Phone number<input name="phone" type="tel" autocomplete="tel" pattern="[+0-9 ()-]{7,20}" placeholder="+91 98765 43210" required></label></div>
+            <label>Email address (optional)<input name="email" type="email" autocomplete="email" maxlength="160" placeholder="you@example.com"></label>
             <div class="form-grid"><label>Visit date<input name="date" type="date" required></label><label>Preferred time<input name="time" type="time" required></label></div>
-            <div class="form-grid"><label>Players<input name="party" type="number" min="1" max="20" value="1" required></label><label>Choose your setup<select name="station"><option>Gaming PC</option><option>Console</option><option>VR experience</option><option>Racing simulator</option><option>Squad booking</option></select></label></div>
+            <div class="form-grid"><label>Duration<select name="durationMinutes"><option value="60">1 hour</option><option value="90">1.5 hours</option><option value="120">2 hours</option><option value="180">3 hours</option><option value="240">4 hours</option></select></label><label>Players<input name="party" type="number" min="1" max="20" value="1" required></label></div>
+            <label>Choose an available PC<select name="hostId" required><option value="">Choose a date and time first</option></select></label>
             <label>Anything we should know?<textarea name="notes" placeholder="Game, team size, special requests..."></textarea></label>
-            <button class="button" type="submit">Prepare booking request ↗</button>
+            <button class="button" type="submit">Confirm reservation ↗</button>
             <p class="form-note" id="formStatus" role="status" aria-live="polite"></p>
           </form>
         </div>
@@ -352,67 +357,97 @@
   <footer><div class="wrap footer-inner"><span>© <span id="year"></span> <span id="footerName">NEXUS ARENA</span>. Play fair. Play together.</span><div class="footer-links"><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="refunds.html">Cancellations</a></div></div></footer>
 
   <script>
-    // Replace every sample value with verified venue details before publishing.
-    const VENUE = {
-      name: "NEXUS ARENA",
-      tagline: "A gaming lounge built for big plays, late-night sessions and the people you want on your team. Find your setup, bring your squad and make a night of it.",
-      address: "Add your venue address",
-      phone: "Add your contact number",
-      hours: "Add your opening hours",
-      bookingEmail: "",
-      hourlyPrice: "₹—",
-      dayPrice: "₹—",
-      squadPrice: "₹—"
-    };
-    const setText = (id, value) => {
-      const node = document.getElementById(id);
-      if (node) node.textContent = value;
-    };
-    setText("brandName", VENUE.name);
-    setText("brandMark", (VENUE.name.trim()[0] || "N").toUpperCase());
-    setText("footerName", VENUE.name);
-    setText("tagline", VENUE.tagline);
-    setText("address", VENUE.address);
-    setText("phone", VENUE.phone);
-    setText("hours", VENUE.hours);
-    setText("hoursNote", VENUE.hours);
-    setText("hourlyValue", VENUE.hourlyPrice);
-    setText("dayValue", VENUE.dayPrice);
-    setText("squadValue", VENUE.squadPrice);
-    setText("year", new Date().getFullYear());
-    document.title = VENUE.name + " | Gaming lounge";
-    const toggle = document.getElementById("menuToggle");
-    const nav = document.getElementById("navLinks");
-    toggle.addEventListener("click", () => {
-      const open = nav.classList.toggle("open");
-      toggle.setAttribute("aria-expanded", String(open));
+    const $ = (s) => document.querySelector(s);
+    const setText = (id, value) => { const node = document.getElementById(id); if (node) node.textContent = value || ''; };
+    const form = document.getElementById('bookingForm');
+    const status = document.getElementById('formStatus');
+    const hostSelect = form.elements.hostId;
+    const menuToggle = document.getElementById('menuToggle');
+    const nav = document.getElementById('navLinks');
+    menuToggle.addEventListener('click', () => {
+      const open = nav.classList.toggle('open');
+      menuToggle.setAttribute('aria-expanded', String(open));
     });
-    nav.querySelectorAll("a").forEach(link => link.addEventListener("click", () => {
-      nav.classList.remove("open");
-      toggle.setAttribute("aria-expanded", "false");
+    nav.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
+      nav.classList.remove('open'); menuToggle.setAttribute('aria-expanded', 'false');
     }));
-    document.getElementById("bookingForm").addEventListener("submit", event => {
+    const localToday = new Date();
+    form.elements.date.min = [localToday.getFullYear(), String(localToday.getMonth()+1).padStart(2,'0'), String(localToday.getDate()).padStart(2,'0')].join('-');
+    function makeCard(item, kind) {
+      const card = document.createElement('article');
+      card.className = kind === 'offer' ? 'price-card' : 'event';
+      const title = document.createElement('h3'); title.textContent = item.title || 'Venue update';
+      const detail = document.createElement('p'); detail.textContent = item.detail || '';
+      const meta = document.createElement('span'); meta.className = kind === 'offer' ? 'plan' : 'event-type'; meta.textContent = item.meta || item.type || '';
+      if (kind === 'offer') { card.append(meta, title, detail); }
+      else { const date = document.createElement('span'); date.className = 'event-date'; date.textContent = item.meta || ''; const body = document.createElement('div'); body.append(title, detail); card.append(date, body, meta); }
+      return card;
+    }
+    async function loadWebsite() {
+      try {
+        const response = await fetch('/api/public/website', { cache: 'no-store' });
+        if (!response.ok) throw new Error('Website settings unavailable');
+        const data = await response.json(), venue = data.content || {};
+        const name = venue.name || data.cafeName || 'Gaming lounge';
+        setText('brandName', name); setText('brandMark', (name.trim()[0] || 'N').toUpperCase());
+        setText('footerName', name); setText('tagline', venue.tagline || '');
+        setText('address', venue.address || 'Address not published');
+        setText('phone', venue.phone || 'Contact the venue');
+        setText('hours', venue.hours || 'Opening hours not published');
+        setText('hoursNote', venue.hours || 'Check venue opening hours');
+        setText('hourlyValue', venue.hourlyPrice ? (String(venue.hourlyPrice).match(/[₹$€£]/) ? venue.hourlyPrice : (data.currency || '₹') + venue.hourlyPrice) : 'Ask venue');
+        setText('dayValue', venue.dayPrice ? (String(venue.dayPrice).match(/[₹$€£]/) ? venue.dayPrice : (data.currency || '₹') + venue.dayPrice) : 'Ask venue');
+        setText('squadValue', venue.squadPrice ? (String(venue.squadPrice).match(/[₹$€£]/) ? venue.squadPrice : (data.currency || '₹') + venue.squadPrice) : 'Ask venue');
+        document.title = name + ' | Gaming lounge';
+        const offers = document.getElementById('offersList'); offers.replaceChildren();
+        (venue.offers || []).forEach(item => offers.append(makeCard(item, 'offer')));
+        if (!offers.children.length) { const p = document.createElement('p'); p.className='muted'; p.textContent='No active offers have been published yet.'; offers.append(p); }
+        const events = document.getElementById('eventList'); events.replaceChildren();
+        (venue.events || []).forEach(item => events.append(makeCard(item, 'event')));
+        if (!events.children.length) { const p = document.createElement('p'); p.className='muted'; p.textContent='No upcoming events have been published yet.'; events.append(p); }
+      } catch (error) { status.textContent = 'Venue details could not be loaded. Please try again later.'; }
+    }
+    let availabilityRequest = 0;
+    async function refreshAvailability() {
+      const date = form.elements.date.value, time = form.elements.time.value, duration = form.elements.durationMinutes.value;
+      if (!date || !time) { hostSelect.innerHTML = '<option value="">Choose a date and time first</option>'; return; }
+      const startAt = new Date(date + 'T' + time).toISOString();
+      const request = ++availabilityRequest;
+      hostSelect.innerHTML = '<option value="">Checking available PCs…</option>';
+      try {
+        const url = '/api/public/availability?startAt=' + encodeURIComponent(startAt) + '&durationMinutes=' + encodeURIComponent(duration);
+        const response = await fetch(url, { cache: 'no-store' }), data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Could not check availability');
+        if (request !== availabilityRequest) return;
+        hostSelect.replaceChildren();
+        if (!data.hosts.length) { const option=document.createElement('option'); option.value=''; option.textContent='No PCs available for this time'; hostSelect.append(option); status.textContent='No PCs are available for that slot. Try another time or duration.'; return; }
+        const first=document.createElement('option'); first.value=''; first.textContent='Select a PC'; hostSelect.append(first);
+        data.hosts.forEach(host => { const option=document.createElement('option'); option.value=host.id; option.textContent=host.name; hostSelect.append(option); });
+        status.textContent = data.hosts.length + ' PC(s) available for this slot.';
+      } catch (error) { if(request===availabilityRequest){hostSelect.innerHTML='<option value="">Availability check failed</option>';status.textContent=error.message;} }
+    }
+    ['date','time','durationMinutes'].forEach(name => form.elements[name].addEventListener('change', refreshAvailability));
+    form.addEventListener('submit', async event => {
       event.preventDefault();
-      const data = new FormData(event.currentTarget);
-      const lines = [
-        "Gaming lounge booking request",
-        "Name: " + data.get("name"),
-        "Email: " + data.get("email"),
-        "Date: " + data.get("date"),
-        "Time: " + data.get("time"),
-        "Players: " + data.get("party"),
-        "Setup: " + data.get("station"),
-        "Notes: " + (data.get("notes") || "None")
-      ];
-      if (VENUE.bookingEmail && VENUE.bookingEmail.includes("@")) {
-        const subject = encodeURIComponent("Booking request — " + VENUE.name);
-        const body = encodeURIComponent(lines.join("\n"));
-        window.location.href = "mailto:" + VENUE.bookingEmail + "?subject=" + subject + "&body=" + body;
-        setText("formStatus", "Your email app is opening with the booking details. Send it to complete the request.");
-      } else {
-        setText("formStatus", "Booking email is not configured yet. Please contact the venue directly; no request has been sent.");
-      }
+      const data = new FormData(form), hostId = Number(data.get('hostId'));
+      if (!hostId) { status.textContent = 'Choose an available PC before confirming.'; return; }
+      const startAt = new Date(data.get('date') + 'T' + data.get('time')).toISOString();
+      const button = form.querySelector('button[type="submit"]'); button.disabled = true; status.textContent = 'Confirming your reservation…';
+      try {
+        const response = await fetch('/api/public/reservations', {
+          method: 'POST', headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ name:data.get('name'), phone:data.get('phone'), email:data.get('email'), hostId,
+            startAt, durationMinutes:Number(data.get('durationMinutes')), notes:data.get('notes') })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Reservation could not be confirmed');
+        status.textContent = 'Reservation confirmed · #' + result.reservation.id + ' · ' + result.reservation.host + '. Your booking is saved in the venue manager console.';
+        form.reset(); await refreshAvailability();
+      } catch (error) { status.textContent = error.message; await refreshAvailability(); }
+      finally { button.disabled = false; }
     });
+    loadWebsite();
+    setText('year', new Date().getFullYear());
   </script>
 </body>
 </html>
