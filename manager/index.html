@@ -374,16 +374,20 @@ async function renderWebsite(){
   }catch(err){target.innerHTML='<div class="card" style="color:var(--bad)">'+esc(err.message)+'</div>'}
  }
  async function offlineForm(){
-  const hosts=await api('get','/hosts');
-  const options=hosts.map(h=>'<option value="'+h.id+'">'+esc(h.name)+'</option>').join('');
+  const allHosts=await api('get','/hosts');
+  const hosts=allHosts.filter(h=>!h.maintenance&&!h.reserved);
+  if(!hosts.length)throw new Error('There are no bookable PCs. Check the Computers screen.');
+  const tomorrow=new Date(Date.now()+24*60*60*1000);
+  const dateValue=[tomorrow.getFullYear(),String(tomorrow.getMonth()+1).padStart(2,'0'),String(tomorrow.getDate()).padStart(2,'0')].join('-');
   modal('Create offline reservation',[
    {k:'name',label:'Customer name'},{k:'phone',label:'Phone number'},
-   {k:'email',label:'Email (optional)'},{k:'date',label:'Date',type:'date'},
-   {k:'time',label:'Start time',type:'time'},
+   {k:'email',label:'Email (optional)'},{k:'date',label:'Date',type:'date',value:dateValue},
+   {k:'time',label:'Start time',type:'time',value:'10:00'},
    {k:'durationMinutes',label:'Duration (minutes)',type:'number',value:'60'},
-   {k:'hostId',label:'PC / station',options:hosts.map(h=>[String(h.id),h.name])},
-   {k:'notes',label:'Notes'}
+   {k:'hostId',label:'PC / station',type:'select',options:hosts.map(h=>[String(h.id),h.name]),value:String(hosts[0].id)},
+   {k:'notes',label:'Notes',type:'textarea'}
   ],async v=>{
+   if(!v.date||!v.time)throw new Error('Choose a date and start time.');
    const startAt=new Date(v.date+'T'+v.time).toISOString();
    await api('post','/reservations',{name:v.name,phone:v.phone,email:v.email,hostId:Number(v.hostId),startAt,durationMinutes:Number(v.durationMinutes),notes:v.notes});
    toast('Offline reservation created');await loadReservations();
