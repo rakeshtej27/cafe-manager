@@ -1,0 +1,685 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d13">
+  <meta name="description" content="A gaming lounge for competitive play, co-op nights and time with your squad.">
+  <title>Nexus Arena | Play beyond ordinary</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #090d13;
+      --bg-soft: #0e141d;
+      --panel: rgba(22, 31, 43, .72);
+      --panel-strong: rgba(27, 38, 52, .9);
+      --line: rgba(206, 225, 241, .13);
+      --text: #f2f5f7;
+      --muted: #9aa8b5;
+      --lime: #c8ff43;
+      --cyan: #79e7ff;
+      --violet: #9a8cff;
+      --display: "Arial Narrow", "Roboto Condensed", Impact, sans-serif;
+      --body: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      --max: 1220px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse at 78% 9%, rgba(62, 119, 151, .16), transparent 32rem),
+        radial-gradient(ellipse at 8% 42%, rgba(130, 105, 255, .09), transparent 28rem),
+        var(--bg);
+      font: 15px/1.6 var(--body);
+      overflow-x: hidden;
+    }
+    a { color: inherit; }
+    button, input, select, textarea { font: inherit; }
+    a, button { -webkit-tap-highlight-color: transparent; }
+    .wrap { width: min(var(--max), calc(100% - 48px)); margin-inline: auto; }
+    .ambient {
+      position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .55;
+      background-image: linear-gradient(rgba(255,255,255,.018) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.018) 1px, transparent 1px);
+      background-size: 72px 72px;
+      mask-image: linear-gradient(to bottom, black, transparent 82%);
+    }
+    .topbar { position: sticky; top: 14px; z-index: 20; padding-top: 14px; }
+    .nav {
+      min-height: 66px; display: flex; align-items: center; justify-content: space-between; gap: 24px;
+      padding: 10px 12px 10px 18px; border: 1px solid rgba(225,240,255,.16); border-radius: 20px;
+      background: rgba(14, 21, 30, .68); backdrop-filter: blur(24px) saturate(150%);
+      -webkit-backdrop-filter: blur(24px) saturate(150%);
+      box-shadow: 0 14px 45px rgba(0,0,0,.24), inset 0 1px rgba(255,255,255,.08);
+    }
+    .brand { display: inline-flex; align-items: center; gap: 11px; text-decoration: none; font-weight: 900; letter-spacing: .11em; font-size: 12px; }
+    .brand-mark { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 12px; color: #10170a; background: var(--lime); font: 900 20px/1 var(--display); transform: skew(-7deg); }
+    .brand small { display: block; color: var(--muted); font-size: 9px; letter-spacing: .22em; margin-top: 2px; }
+    .nav-links { display: flex; align-items: center; gap: 27px; }
+    .nav-links a { color: #c4ced7; font-size: 12px; font-weight: 700; text-decoration: none; transition: color .2s; }
+    .nav-links a:hover { color: var(--lime); }
+    .nav-cta, .button {
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      border: 1px solid transparent; border-radius: 999px; padding: 13px 19px;
+      color: #10170a; background: var(--lime); font-size: 12px; font-weight: 900;
+      text-decoration: none; cursor: pointer; transition: transform .2s, box-shadow .2s, background .2s;
+    }
+    .nav-cta:hover, .button:hover { transform: translateY(-2px); box-shadow: 0 9px 30px rgba(200,255,67,.2); }
+    .menu-toggle { display: none; border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 12px; padding: 9px 12px; }
+    .hero { position: relative; min-height: 690px; display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 30px; padding-block: 78px 82px; }
+    .hero-copy { position: relative; z-index: 2; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 10px; color: var(--lime); font-size: 10px; font-weight: 900; letter-spacing: .22em; text-transform: uppercase; }
+    .eyebrow:before { content: ""; width: 22px; height: 1px; background: currentColor; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { max-width: 700px; margin: 23px 0 24px; font: 900 clamp(64px, 8.5vw, 116px)/.83 var(--display); letter-spacing: -.045em; text-transform: uppercase; }
+    h1 span { display: block; color: var(--lime); }
+    h1 .outline { color: transparent; -webkit-text-stroke: 1px rgba(237,245,250,.78); }
+    .hero-copy > p { max-width: 470px; color: #aab6c1; font-size: 16px; line-height: 1.8; }
+    .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 30px; }
+    .button.secondary { color: var(--text); background: rgba(255,255,255,.045); border-color: var(--line); }
+    .button.secondary:hover { border-color: rgba(200,255,67,.5); box-shadow: none; }
+    .micro-note { display: flex; align-items: center; gap: 9px; margin-top: 34px; color: #7f8d99; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; }
+    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 14px var(--lime); }
+    .arena-art { min-height: 510px; position: relative; isolation: isolate; }
+    .arena-art:before { content: ""; position: absolute; inset: 8% 2% 7% 9%; border-radius: 44% 56% 35% 65% / 40% 34% 66% 60%; background: radial-gradient(circle at 54% 48%, rgba(121,231,255,.28), transparent 45%), radial-gradient(circle at 50% 55%, rgba(154,140,255,.25), transparent 68%); filter: blur(18px); z-index: -2; }
+    .orbit { position: absolute; inset: 8% 3%; border: 1px solid rgba(163,222,241,.18); border-radius: 48%; transform: rotate(-23deg); }
+    .orbit:before, .orbit:after { content: ""; position: absolute; inset: 13% -6%; border: 1px solid rgba(200,255,67,.13); border-radius: 50%; transform: rotate(53deg); }
+    .orbit:after { inset: 25% -12%; border-color: rgba(154,140,255,.18); transform: rotate(-22deg); }
+    .monitor {
+      position: absolute; width: min(83%, 510px); aspect-ratio: 1.12; top: 14%; left: 8%;
+      border: 1px solid rgba(226,244,255,.28); border-radius: 27px; padding: 10px;
+      background: linear-gradient(145deg, rgba(255,255,255,.17), rgba(255,255,255,.025) 42%, rgba(121,231,255,.07));
+      backdrop-filter: blur(18px); box-shadow: 0 35px 90px rgba(0,0,0,.55), inset 0 1px rgba(255,255,255,.22);
+      transform: perspective(900px) rotateY(-11deg) rotateX(3deg);
+    }
+    .screen {
+      position: relative; height: 100%; overflow: hidden; border-radius: 19px;
+      background: linear-gradient(145deg, #1a2940, #10151f 58%, #252044);
+    }
+    .screen:before {
+      content: ""; position: absolute; inset: 0;
+      background: radial-gradient(circle at 72% 36%, rgba(200,255,67,.34), transparent 18%), radial-gradient(circle at 30% 78%, rgba(121,231,255,.28), transparent 30%), linear-gradient(120deg, transparent 38%, rgba(255,255,255,.08) 50%, transparent 60%);
+    }
+    .screen-grid { position: absolute; inset: 0; opacity: .22; background: linear-gradient(rgba(255,255,255,.13) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.13) 1px, transparent 1px); background-size: 35px 35px; transform: perspective(250px) rotateX(49deg) scale(1.6); transform-origin: bottom; }
+    .screen-title { position: absolute; left: 8%; top: 12%; font: 900 clamp(26px,4vw,48px)/.85 var(--display); letter-spacing: -.03em; text-transform: uppercase; }
+    .screen-title span { display: block; color: var(--lime); }
+    .screen-label { position: absolute; left: 8%; bottom: 10%; color: #c5d1dc; font-size: 9px; letter-spacing: .2em; text-transform: uppercase; }
+    .screen-ring { position: absolute; width: 48%; aspect-ratio: 1; right: 8%; top: 18%; border-radius: 50%; border: 1px solid rgba(200,255,67,.6); box-shadow: 0 0 0 16px rgba(200,255,67,.05), 0 0 65px rgba(121,231,255,.2); }
+    .screen-ring:before { content: ""; position: absolute; inset: 18%; border-radius: 50%; border: 16px solid rgba(121,231,255,.12); border-top-color: var(--cyan); border-right-color: var(--lime); transform: rotate(32deg); }
+    .screen-ring:after { content: ""; position: absolute; width: 10px; height: 10px; border-radius: 50%; background: var(--lime); top: 4%; right: 20%; box-shadow: 0 0 24px var(--lime); }
+    .glass-chip { position: absolute; display: flex; align-items: center; gap: 11px; padding: 13px 16px; border: 1px solid rgba(234,246,255,.2); border-radius: 16px; background: rgba(17,27,39,.67); backdrop-filter: blur(22px); box-shadow: 0 15px 35px rgba(0,0,0,.3), inset 0 1px rgba(255,255,255,.12); }
+    .chip-one { top: 8%; right: -1%; }
+    .chip-two { bottom: 12%; left: 0; }
+    .chip-icon { width: 31px; height: 31px; display: grid; place-items: center; border-radius: 10px; color: var(--lime); background: rgba(200,255,67,.1); font-size: 15px; }
+    .glass-chip strong { display: block; font-size: 11px; }
+    .glass-chip small { display: block; color: var(--muted); font-size: 9px; }
+    .side-label { position: absolute; right: 3%; bottom: 5%; color: #71818f; font: 10px var(--display); letter-spacing: .25em; writing-mode: vertical-rl; }
+    .ticker { overflow: hidden; border-block: 1px solid var(--line); background: rgba(255,255,255,.018); }
+    .ticker-inner { display: flex; justify-content: space-between; gap: 24px; padding-block: 16px; color: #a7b4c0; font: 12px var(--display); letter-spacing: .18em; text-transform: uppercase; white-space: nowrap; }
+    .ticker b { color: var(--lime); font-weight: 400; padding-inline: 8px; }
+    section { padding-block: 105px; }
+    .section-top { display: flex; justify-content: space-between; align-items: end; gap: 30px; margin-bottom: 38px; }
+    .section-top h2 { margin: 14px 0 0; font: 900 clamp(42px,6vw,72px)/.9 var(--display); letter-spacing: -.035em; text-transform: uppercase; }
+    .section-top h2 span { color: var(--lime); }
+    .section-top > p { max-width: 350px; margin: 0 0 4px; color: var(--muted); font-size: 13px; }
+    .experience-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 18px; }
+    .experience-main, .experience-side article {
+      position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 24px;
+      background: linear-gradient(145deg, rgba(34,48,65,.8), rgba(14,20,29,.78));
+      box-shadow: inset 0 1px rgba(255,255,255,.06);
+    }
+    .experience-main { min-height: 440px; padding: 34px; }
+    .experience-main:after { content: ""; position: absolute; width: 330px; height: 330px; right: -40px; bottom: -95px; border-radius: 50%; border: 1px solid rgba(121,231,255,.22); box-shadow: 0 0 0 28px rgba(121,231,255,.035), 0 0 0 58px rgba(121,231,255,.025); }
+    .experience-main .big-index { color: var(--lime); font: 16px var(--display); letter-spacing: .2em; }
+    .experience-main h3 { position: relative; z-index: 1; margin: 105px 0 10px; font: 900 clamp(38px,5vw,58px)/.9 var(--display); text-transform: uppercase; }
+    .experience-main p, .experience-side p { position: relative; z-index: 1; max-width: 380px; color: var(--muted); font-size: 13px; }
+    .spec-row { position: relative; z-index: 1; display: flex; gap: 9px; flex-wrap: wrap; margin-top: 24px; }
+    .spec { padding: 8px 11px; border: 1px solid var(--line); border-radius: 999px; color: #c7d2dc; background: rgba(255,255,255,.035); font-size: 9px; letter-spacing: .12em; text-transform: uppercase; }
+    .experience-side { display: grid; gap: 18px; }
+    .experience-side article { min-height: 211px; padding: 26px; }
+    .experience-side h3 { margin: 35px 0 8px; font: 900 29px/.95 var(--display); text-transform: uppercase; }
+    .experience-side .index { color: var(--cyan); font: 12px var(--display); letter-spacing: .18em; }
+    .pricing-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; }
+    .price-card { position: relative; padding: 28px; border: 1px solid var(--line); border-radius: 22px; background: rgba(255,255,255,.025); }
+    .price-card.featured { background: linear-gradient(145deg, rgba(200,255,67,.12), rgba(20,31,39,.76) 62%); border-color: rgba(200,255,67,.35); }
+    .price-card .plan { color: var(--lime); font-size: 10px; font-weight: 900; letter-spacing: .2em; text-transform: uppercase; }
+    .price-card h3 { margin: 17px 0 7px; font: 900 32px/.95 var(--display); text-transform: uppercase; }
+    .price-card .price { margin: 20px 0; font: 900 36px/1 var(--display); }
+    .price-card .price small { color: var(--muted); font: 11px var(--body); }
+    .price-card p { min-height: 42px; color: var(--muted); font-size: 12px; }
+    .price-card a { display: inline-flex; margin-top: 12px; color: var(--lime); font-size: 11px; font-weight: 900; text-decoration: none; letter-spacing: .1em; text-transform: uppercase; }
+    .price-card a:hover { text-decoration: underline; text-underline-offset: 5px; }
+    .event-layout { display: grid; grid-template-columns: .7fr 1.3fr; gap: 50px; align-items: start; }
+    .event-aside { position: sticky; top: 120px; }
+    .event-aside h2 { margin: 15px 0; font: 900 clamp(42px,5vw,62px)/.9 var(--display); text-transform: uppercase; }
+    .event-aside p { max-width: 280px; color: var(--muted); font-size: 13px; }
+    .event-list { border-top: 1px solid var(--line); }
+    .event { display: grid; grid-template-columns: 72px 1fr auto; align-items: center; gap: 20px; padding: 23px 4px; border-bottom: 1px solid var(--line); }
+    .event-date { color: var(--lime); font: 900 13px var(--display); letter-spacing: .1em; }
+    .event h3 { margin: 0 0 4px; font-size: 15px; }
+    .event p { margin: 0; color: var(--muted); font-size: 11px; }
+    .event-type { color: var(--cyan); font-size: 9px; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; }
+    .gallery-grid { display: grid; grid-template-columns: 1.15fr .85fr .85fr; grid-template-rows: 190px 190px; gap: 13px; }
+    .gallery-tile { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 20px; background: linear-gradient(145deg,#25374a,#10151f); }
+    .gallery-tile:first-child { grid-row: span 2; }
+    .gallery-tile:before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 70% 35%, rgba(200,255,67,.26), transparent 24%), linear-gradient(130deg, transparent 30%, rgba(121,231,255,.13), transparent 65%); }
+    .gallery-tile:nth-child(2):before { background: radial-gradient(circle at 40% 40%, rgba(154,140,255,.35), transparent 35%), linear-gradient(130deg,#1d2540,#10151f); }
+    .gallery-tile:nth-child(3):before { background: radial-gradient(circle at 70% 60%, rgba(121,231,255,.3), transparent 34%), linear-gradient(130deg,#172e36,#10151f); }
+    .gallery-tile:nth-child(4):before { background: radial-gradient(circle at 35% 40%, rgba(200,255,67,.2), transparent 30%), linear-gradient(130deg,#293522,#10151f); }
+    .gallery-tile:nth-child(5):before { background: radial-gradient(circle at 60% 40%, rgba(255,145,97,.2), transparent 30%), linear-gradient(130deg,#392a2c,#10151f); }
+    .gallery-tile span { position: absolute; left: 18px; bottom: 16px; color: #dce5eb; font: 13px var(--display); letter-spacing: .17em; text-transform: uppercase; }
+    .booking { padding-bottom: 120px; }
+    .booking-shell { display: grid; grid-template-columns: .85fr 1.15fr; border: 1px solid rgba(225,240,255,.16); border-radius: 28px; overflow: hidden; background: rgba(17,26,37,.7); box-shadow: 0 25px 80px rgba(0,0,0,.25); }
+    .booking-copy { position: relative; padding: 42px; background: linear-gradient(145deg,rgba(200,255,67,.11),rgba(121,231,255,.035)); }
+    .booking-copy h2 { margin: 20px 0; font: 900 clamp(42px,5vw,62px)/.9 var(--display); text-transform: uppercase; }
+    .booking-copy p { max-width: 310px; color: var(--muted); font-size: 13px; }
+    .contact-list { display: grid; gap: 13px; margin-top: 38px; color: #bdc8d2; font-size: 11px; }
+    .contact-list span { color: var(--lime); margin-right: 9px; }
+    .booking-form { display: grid; gap: 14px; padding: 38px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    label { display: grid; gap: 7px; color: #aebbc7; font-size: 10px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+    input, select, textarea { width: 100%; min-width: 0; border: 1px solid rgba(225,240,255,.14); border-radius: 12px; padding: 13px 14px; color: var(--text); background: rgba(5,10,16,.58); outline: none; }
+    input:focus, select:focus, textarea:focus { border-color: rgba(200,255,67,.7); box-shadow: 0 0 0 3px rgba(200,255,67,.08); }
+    select option { background: #101722; }
+    textarea { min-height: 90px; resize: vertical; }
+    .form-note { min-height: 22px; margin: 0; color: var(--cyan); font-size: 11px; }
+    .booking-form .button { justify-self: start; }
+    footer { border-top: 1px solid var(--line); padding: 26px 0; color: #7f8d99; font-size: 10px; }
+    .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+    .footer-links { display: flex; gap: 18px; }
+    .footer-links a { text-decoration: none; }
+    .footer-links a:hover { color: var(--lime); }
+    @media (max-width: 900px) {
+      .hero { min-height: auto; grid-template-columns: 1fr; padding-block: 85px 50px; }
+      .arena-art { min-height: 440px; max-width: 650px; width: 100%; margin: auto; }
+      .experience-grid, .event-layout { grid-template-columns: 1fr; }
+      .event-aside { position: static; }
+      .pricing-grid { grid-template-columns: 1fr 1fr; }
+      .booking-shell { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .wrap { width: min(var(--max), calc(100% - 30px)); }
+      .topbar { top: 7px; padding-top: 7px; }
+      .nav { min-height: 58px; border-radius: 16px; }
+      .menu-toggle { display: block; }
+      .nav-links { display: none; position: absolute; top: calc(100% + 8px); left: 15px; right: 15px; padding: 17px; border: 1px solid var(--line); border-radius: 17px; background: rgba(12,19,28,.94); backdrop-filter: blur(22px); flex-direction: column; align-items: stretch; gap: 0; }
+      .nav-links.open { display: flex; }
+      .nav-links a { padding: 12px 5px; }
+      .nav-links .nav-cta { margin-top: 8px; text-align: center; }
+      h1 { font-size: clamp(60px, 17vw, 88px); }
+      .hero { padding-top: 66px; gap: 18px; }
+      .arena-art { min-height: 330px; }
+      .monitor { width: 88%; left: 4%; top: 15%; border-radius: 19px; padding: 7px; }
+      .screen { border-radius: 13px; }
+      .chip-one { right: -2%; top: 4%; }
+      .chip-two { bottom: 5%; }
+      .glass-chip { padding: 9px 11px; }
+      .glass-chip strong { font-size: 9px; }
+      .glass-chip small { font-size: 8px; }
+      section { padding-block: 76px; }
+      .section-top { display: block; }
+      .section-top > p { margin-top: 18px; }
+      .experience-main { min-height: 370px; padding: 25px; }
+      .experience-main h3 { margin-top: 85px; }
+      .pricing-grid { grid-template-columns: 1fr; }
+      .event { grid-template-columns: 54px 1fr; gap: 13px; }
+      .event-type { grid-column: 2; }
+      .gallery-grid { grid-template-columns: 1fr 1fr; grid-template-rows: 180px 150px 150px; }
+      .gallery-tile:first-child { grid-row: span 2; }
+      .booking-copy, .booking-form { padding: 25px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .ticker-inner { justify-content: flex-start; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *:before, *:after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
+
+    /* HORR-inspired art direction: gothic gaming editorial, not a template clone. */
+    :root {
+      --bg:#090807; --bg-soft:#12100f; --panel:rgba(25,21,19,.82);
+      --panel-strong:rgba(34,28,25,.94); --line:rgba(236,224,211,.14);
+      --text:#f2ece5; --muted:#a69a8e; --lime:#d65b43; --cyan:#d8a47a;
+      --violet:#6e3432; --display:Georgia,"Times New Roman",serif;
+      --body:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+      --max:1280px;
+    }
+    body {
+      background:
+        radial-gradient(ellipse at 76% 12%,rgba(115,42,31,.22),transparent 34rem),
+        radial-gradient(ellipse at 5% 60%,rgba(115,76,54,.11),transparent 30rem),
+        #090807;
+      color:var(--text);
+    }
+    .ambient {
+      opacity:.19;
+      background-image:linear-gradient(rgba(230,210,190,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(230,210,190,.08) 1px,transparent 1px);
+      background-size:90px 90px;
+      mask-image:linear-gradient(to bottom,black,transparent 72%);
+    }
+    .topbar { top:0; padding-top:16px; }
+    .nav {
+      min-height:72px; border-radius:3px; padding:10px 18px;
+      background:rgba(12,10,9,.76); border-color:rgba(230,210,190,.16);
+      backdrop-filter:blur(22px); box-shadow:0 16px 50px rgba(0,0,0,.35);
+    }
+    .brand { letter-spacing:.16em; font-size:11px; }
+    .brand-mark {
+      width:40px;height:40px;border-radius:2px;transform:none;
+      color:#120d0b;background:var(--lime);font:900 23px/1 Georgia,serif;
+    }
+    .brand small { letter-spacing:.27em; }
+    .nav-links { gap:30px; }
+    .nav-links a { color:#c5b8ac; font-size:11px; letter-spacing:.09em; text-transform:uppercase; }
+    .nav-links a:hover { color:#fff0e4; }
+    .nav-cta,.button {
+      border-radius:2px; padding:14px 21px; color:#140d0a;
+      background:var(--lime); letter-spacing:.1em; text-transform:uppercase;
+      font-size:10px; box-shadow:0 8px 28px rgba(214,91,67,.13);
+    }
+    .nav-cta:hover,.button:hover { box-shadow:0 12px 34px rgba(214,91,67,.25); }
+    .button.secondary { color:#eee3d8;background:rgba(255,255,255,.035);border-color:rgba(236,224,211,.22); }
+    .eyebrow { color:#e18a70; font-size:9px; letter-spacing:.28em; }
+    .eyebrow:before { width:28px; }
+    .hero {
+      min-height:760px; grid-template-columns:.92fr 1.08fr; gap:4vw;
+      padding-block:110px 95px; position:relative;
+    }
+    .hero:after {
+      content:"01 — THE ARENA"; position:absolute; bottom:32px; left:0;
+      color:#74665d; font:10px var(--body); letter-spacing:.24em;
+    }
+    h1 {
+      max-width:680px; margin:27px 0 26px;
+      font:700 clamp(66px,8vw,112px)/.86 Georgia,"Times New Roman",serif;
+      letter-spacing:-.065em; text-transform:uppercase;
+    }
+    h1 span { color:#d65b43; }
+    h1 .outline { color:transparent;-webkit-text-stroke:1px rgba(241,225,209,.65); }
+    .hero-copy > p { max-width:430px;color:#b6a99e;font-size:14px;line-height:1.95; }
+    .hero-actions { gap:12px; }
+    .micro-note { color:#8c7d72;letter-spacing:.18em;font-size:9px; }
+    .live-dot { background:#d65b43;box-shadow:0 0 14px #d65b43; }
+    .arena-art {
+      min-height:570px; isolation:isolate; overflow:visible;
+      background:radial-gradient(ellipse at 50% 54%,rgba(139,55,39,.22),transparent 53%);
+    }
+    .arena-art:before {
+      inset:4% 6% 4% 5%; border-radius:48% 48% 3% 3%;
+      background:
+        radial-gradient(ellipse at 50% 38%,rgba(222,111,76,.2),transparent 42%),
+        linear-gradient(180deg,rgba(35,23,19,.2),rgba(7,7,7,.8));
+      filter:none; border:1px solid rgba(215,142,111,.2); z-index:-2;
+    }
+    .arena-art:after {
+      content:"";position:absolute;z-index:-1;inset:12% 16% 4%;
+      background:
+        radial-gradient(ellipse at 50% 30%,rgba(213,93,66,.22),transparent 28%),
+        linear-gradient(90deg,transparent 49.5%,rgba(214,91,67,.22) 50%,transparent 50.5%),
+        linear-gradient(0deg,rgba(214,91,67,.16) 1px,transparent 1px);
+      background-size:auto,auto,100% 52px;
+      clip-path:polygon(50% 0,88% 19%,100% 100%,0 100%,12% 19%);
+      opacity:.8;
+    }
+    .orbit { inset:10% 10%;border-color:rgba(213,151,117,.2);border-radius:48% 48% 2% 2%;transform:rotate(0); }
+    .orbit:before { inset:8% 13%;border-color:rgba(214,91,67,.24);border-radius:45% 45% 0 0;transform:none; }
+    .orbit:after { inset:19% 25%;border-color:rgba(230,205,185,.13);border-radius:50% 50% 0 0;transform:none; }
+    .monitor {
+      width:72%;aspect-ratio:.78;top:8%;left:14%;padding:8px;border-radius:3px;
+      border-color:rgba(239,210,190,.26);
+      background:linear-gradient(145deg,rgba(239,215,195,.2),rgba(255,255,255,.015) 45%,rgba(214,91,67,.12));
+      box-shadow:0 45px 100px rgba(0,0,0,.7),inset 0 1px rgba(255,255,255,.2);
+      transform:perspective(1000px) rotateY(-5deg) rotateX(1deg);
+    }
+    .screen {
+      border-radius:1px;
+      background:
+        linear-gradient(180deg,rgba(6,5,5,.08),rgba(5,4,4,.78)),
+        radial-gradient(ellipse at 50% 36%,rgba(190,74,50,.52),transparent 38%),
+        linear-gradient(145deg,#38231f,#14100f 54%,#090807);
+    }
+    .screen:before {
+      background:
+        linear-gradient(90deg,transparent 49.7%,rgba(255,210,175,.18) 50%,transparent 50.3%),
+        radial-gradient(ellipse at 50% 44%,rgba(234,128,90,.22),transparent 36%),
+        linear-gradient(0deg,transparent 50%,rgba(255,255,255,.04));
+    }
+    .screen-grid { opacity:.12;background-size:42px 42px; }
+    .screen-title {
+      left:8%;top:10%;font:700 clamp(28px,4vw,50px)/.95 Georgia,serif;
+      letter-spacing:-.05em;
+    }
+    .screen-title span { color:#e1795b; }
+    .screen-ring {
+      width:55%;right:22%;top:31%;border-radius:48% 48% 4% 4%;
+      border:1px solid rgba(226,144,108,.6);box-shadow:0 0 0 16px rgba(214,91,67,.05),0 0 75px rgba(214,91,67,.18);
+    }
+    .screen-ring:before {
+      inset:12% 18% 0;border-radius:50% 50% 0 0;border:12px solid rgba(219,132,99,.13);
+      border-top-color:#d65b43;border-right-color:#d6a17c;transform:rotate(0);
+    }
+    .screen-label { color:#d0b9a7;letter-spacing:.24em; }
+    .glass-chip {
+      border-radius:2px;padding:14px 17px;background:rgba(19,14,12,.8);
+      border-color:rgba(232,204,184,.22);backdrop-filter:blur(20px);
+    }
+    .chip-icon { border-radius:2px;color:#e18a70;background:rgba(214,91,67,.13); }
+    .glass-chip strong { font:700 12px Georgia,serif;letter-spacing:.03em; }
+    .glass-chip small { color:#a7978a;font-size:9px;letter-spacing:.06em; }
+    .side-label { color:#a08070;letter-spacing:.3em; }
+    .ticker { border-color:rgba(230,210,190,.13);background:rgba(255,255,255,.012); }
+    .ticker-inner { color:#b2a195;font-size:11px;letter-spacing:.23em; }
+    .ticker b { color:#d65b43; }
+    section { padding-block:116px; }
+    .section-top { margin-bottom:44px; }
+    .section-top h2,.event-aside h2 {
+      font:700 clamp(44px,6vw,76px)/.9 Georgia,"Times New Roman",serif;
+      letter-spacing:-.055em;text-transform:uppercase;
+    }
+    .section-top h2 span { color:#d65b43; }
+    .section-top > p { color:#a99a8e;font-size:12px;line-height:1.9; }
+    .experience-main,.experience-side article {
+      border-radius:3px;border-color:rgba(230,210,190,.15);
+      background:linear-gradient(145deg,rgba(52,34,29,.72),rgba(15,12,11,.92));
+      box-shadow:inset 0 1px rgba(255,255,255,.05);
+    }
+    .experience-main { min-height:470px;padding:38px; }
+    .experience-main:after { border-radius:0;border-color:rgba(214,91,67,.25);box-shadow:0 0 0 28px rgba(214,91,67,.035),0 0 0 58px rgba(214,91,67,.02); }
+    .experience-main .big-index,.experience-side .index { color:#e18a70;letter-spacing:.22em; }
+    .experience-main h3,.experience-side h3 {
+      font:700 clamp(38px,5vw,60px)/.9 Georgia,serif;letter-spacing:-.04em;
+    }
+    .experience-main p,.experience-side p { color:#b1a297;line-height:1.85; }
+    .spec { border-radius:2px;border-color:rgba(230,210,190,.17);color:#c8b8aa;background:rgba(255,255,255,.025); }
+    .price-card {
+      border-radius:3px;border-color:rgba(230,210,190,.15);
+      background:linear-gradient(155deg,rgba(39,28,24,.74),rgba(14,12,11,.9));
+      padding:31px;
+    }
+    .price-card.featured {
+      background:linear-gradient(155deg,rgba(115,47,34,.4),rgba(21,15,13,.94) 70%);
+      border-color:rgba(214,91,67,.45);
+    }
+    .price-card .plan { color:#e18a70;letter-spacing:.23em; }
+    .price-card h3 { font:700 36px/.95 Georgia,serif;letter-spacing:-.03em; }
+    .price-card .price { font:700 39px/1 Georgia,serif; }
+    .price-card .price small { color:#aa9b8f; }
+    .price-card p { color:#b2a398;line-height:1.8; }
+    .price-card a { color:#e18a70;letter-spacing:.16em; }
+    .event-aside h2 { margin:17px 0; }
+    .event-aside p { color:#ad9e92;line-height:1.9; }
+    .event-list { border-color:rgba(230,210,190,.17); }
+    .event { border-color:rgba(230,210,190,.14);padding:26px 5px; }
+    .event-date { color:#e18a70; }
+    .event h3 { font:700 20px Georgia,serif; }
+    .event p { color:#a99a8e; }
+    .event-type { color:#d4a17d;letter-spacing:.18em; }
+    .gallery-grid { gap:12px; }
+    .gallery-tile { border-radius:2px;border-color:rgba(230,210,190,.15);background:#1b1411; }
+    .gallery-tile:before { filter:saturate(.65); }
+    .gallery-tile span {
+      position:absolute;left:19px;bottom:17px;z-index:1;
+      color:#e9d8ca;font:700 13px Georgia,serif;letter-spacing:.04em;
+      text-shadow:0 2px 12px #000;
+    }
+    .booking-shell {
+      display:grid;grid-template-columns:.78fr 1.22fr;overflow:hidden;
+      border:1px solid rgba(230,210,190,.17);border-radius:3px;
+      background:linear-gradient(135deg,rgba(47,30,25,.78),rgba(14,12,11,.94));
+      box-shadow:0 35px 90px rgba(0,0,0,.35);
+    }
+    .booking-copy { padding:42px; }
+    .booking-copy h2 { font:700 clamp(43px,5vw,62px)/.9 Georgia,serif;letter-spacing:-.05em; }
+    .booking-copy p { color:#b3a398;line-height:1.9; }
+    .contact-list { color:#cbb9aa; }
+    .contact-list span { color:#e18a70; }
+    .booking-form { padding:42px;border-left:1px solid rgba(230,210,190,.13); }
+    label { color:#b9a99d;letter-spacing:.15em; }
+    input,select,textarea {
+      border-radius:2px;border-color:rgba(230,210,190,.18);
+      color:#f1e8df;background:rgba(5,4,4,.55);
+    }
+    input:focus,select:focus,textarea:focus {
+      border-color:rgba(214,91,67,.8);box-shadow:0 0 0 3px rgba(214,91,67,.1);
+    }
+    select option { background:#17110f; }
+    .form-note { color:#e3a184; }
+    footer { border-color:rgba(230,210,190,.13);color:#8f8075; }
+    .footer-links a:hover { color:#e18a70; }
+    @media (max-width:900px) {
+      .hero { grid-template-columns:1fr;min-height:auto;padding-block:88px 72px; }
+      .arena-art { max-width:660px; }
+      .booking-form { border-left:0;border-top:1px solid rgba(230,210,190,.13); }
+    }
+    @media (max-width:640px) {
+      .topbar { top:0;padding-top:8px; }
+      .nav { border-radius:2px; }
+      .nav-links { background:rgba(15,11,10,.97); }
+      h1 { font-size:clamp(58px,16vw,88px); }
+      .hero { padding-top:76px; }
+      .arena-art { min-height:360px; }
+      .monitor { width:78%;left:11%;top:12%; }
+      .chip-one { right:0;top:4%; }
+      .chip-two { left:0;bottom:4%; }
+      .section-top h2,.event-aside h2 { font-size:clamp(42px,13vw,62px); }
+      .experience-main { min-height:390px; }
+      .booking-copy,.booking-form { padding:25px; }
+    }
+
+  </style>
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"></div>
+  <header class="topbar">
+    <div class="wrap nav">
+      <a class="brand" href="#home" aria-label="Nexus Arena home">
+        <span class="brand-mark" id="brandMark">N</span>
+        <span><span id="brandName">NEXUS ARENA</span><small>PLAY BEYOND ORDINARY</small></span>
+      </a>
+      <button class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="navLinks">Menu</button>
+      <nav class="nav-links" id="navLinks" aria-label="Main navigation">
+        <a href="#experience">The floor</a><a href="#passes">Passes</a><a href="#offers">Offers</a><a href="#events">Events</a><a href="#gallery">The space</a><a class="nav-cta" href="#book">Book a station ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="home">
+    <div class="wrap hero">
+      <div class="hero-copy">
+        <span class="eyebrow">Your next match starts here</span>
+        <h1>Enter the <span>arena.</span><span class="outline">Own the</span> moment.</h1>
+        <p id="tagline">A gaming lounge built for big plays, late-night sessions and the people you want on your team. Find your setup, bring your squad and make a night of it.</p>
+        <div class="hero-actions">
+          <a class="button" href="#book">Find your station <span aria-hidden="true">↗</span></a>
+          <a class="button secondary" href="#experience">Explore the arena</a>
+        </div>
+        <div class="micro-note"><span class="live-dot"></span><span id="hoursNote">Venue hours — add your opening times</span></div>
+      </div>
+      <div class="arena-art" aria-label="Abstract gaming monitor and interface artwork" role="img">
+        <div class="orbit"></div>
+        <div class="monitor"><div class="screen">
+          <div class="screen-grid"></div><div class="screen-title">Ready.<span>Set.</span>Play.</div>
+          <div class="screen-ring"></div><div class="screen-label">Nexus arena / player one</div>
+        </div></div>
+        <div class="glass-chip chip-one"><span class="chip-icon">✳</span><span><strong>Find your setup</strong><small>PC · Console · VR</small></span></div>
+        <div class="glass-chip chip-two"><span class="chip-icon">↗</span><span><strong>Bring your squad</strong><small>Solo sessions to team nights</small></span></div>
+        <span class="side-label">EST. YOUR STORY / 001</span>
+      </div>
+    </div>
+
+    <div class="ticker"><div class="wrap ticker-inner"><span>PC PERFORMANCE <b>✳</b></span><span>CONSOLE CULTURE <b>✳</b></span><span>VR WORLDS <b>✳</b></span><span>COMMUNITY FIRST <b>✳</b></span><span>YOUR NEXT LEVEL <b>✳</b></span></div></div>
+
+    <section id="experience">
+      <div class="wrap">
+        <div class="section-top"><div><span class="eyebrow">Choose your loadout</span><h2>Different ways<br>to <span>play.</span></h2></div><p>From locked-in competitive sessions to relaxed co-op nights, the right setup makes all the difference.</p></div>
+        <div class="experience-grid">
+          <article class="experience-main">
+            <span class="big-index">01 / PC ARENA</span>
+            <h3>Built for<br>the clutch.</h3>
+            <p>High-performance gaming PCs, responsive displays and the peripherals you need to stay in the game. Add your actual hardware specifications here.</p>
+            <div class="spec-row"><span class="spec">Gaming PCs</span><span class="spec">High refresh displays</span><span class="spec">Esports ready</span></div>
+          </article>
+          <div class="experience-side">
+            <article><span class="index">02 / CONSOLE LOUNGE</span><h3>Pass the pad.</h3><p>Big-screen console sessions for head-to-head rivalries and couch co-op.</p></article>
+            <article><span class="index">03 / IMMERSIVE PLAY</span><h3>Step inside.</h3><p>VR and racing experiences. List only the equipment and experiences available at your venue.</p></article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="passes">
+      <div class="wrap">
+        <div class="section-top"><div><span class="eyebrow">Stay for one more round</span><h2>Pick your<br><span>session.</span></h2></div><p>Use these editable pass types as a starting point. Set your real prices and inclusions before publishing.</p></div>
+        <div class="pricing-grid">
+          <article class="price-card"><span class="plan">01 / Drop in</span><h3>Hourly</h3><div class="price" ><span id="hourlyValue">₹—</span> <small>/ hour</small></div><p>Flexible play for a quick session or a spontaneous visit.</p><a href="#book">Reserve hourly ↗</a></article>
+          <article class="price-card featured"><span class="plan">02 / Stay longer</span><h3>Day pass</h3><div class="price" ><span id="dayValue">₹—</span> <small>/ day</small></div><p>One pass, more time to play. Configure the session rules for your venue.</p><a href="#book">Get a day pass ↗</a></article>
+          <article class="price-card"><span class="plan">03 / Squad up</span><h3>Squad pack</h3><div class="price" ><span id="squadValue">₹—</span> <small>/ group</small></div><p>Bring the crew together for a shared session or private booking.</p><a href="#book">Book your squad ↗</a></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="offers">
+      <div class="wrap">
+        <div class="section-top"><div><span class="eyebrow">Limited-time drops</span><h2>Play more.<br><span>Save more.</span></h2></div><p>Current offers published by the venue. Check the details and dates before you book.</p></div>
+        <div class="pricing-grid" id="offersList"><p class="muted">Loading current offers…</p></div>
+      </div>
+    </section>
+
+    <section id="events">
+      <div class="wrap event-layout">
+        <div class="event-aside"><span class="eyebrow">More than matchmaking</span><h2>Play it<br>together.</h2><p>Community nights, tournaments and special sessions belong here. Replace the sample event labels with confirmed dates before publishing.</p></div>
+        <div class="event-list" id="eventList"><p class="muted">Loading venue events…</p></div>
+      </div>
+    </section>
+
+    <section id="gallery">
+      <div class="wrap">
+        <div class="section-top"><div><span class="eyebrow">A look inside</span><h2>Your space.<br><span>Your scene.</span></h2></div><p>These are designed placeholders, not photos of a real venue. Replace them with your own arena, stations and community shots.</p></div>
+        <div class="gallery-grid">
+          <div class="gallery-tile"><span>01 / The main arena</span></div><div class="gallery-tile"><span>02 / Console lounge</span></div><div class="gallery-tile"><span>03 / Squad mode</span></div><div class="gallery-tile"><span>04 / Racing & VR</span></div><div class="gallery-tile"><span>05 / Community nights</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="booking" id="book">
+      <div class="wrap">
+        <div class="section-top"><div><span class="eyebrow">Lock in your session</span><h2>See you<br><span>in game.</span></h2></div><p>Choose a real PC and time slot. A successful booking is saved immediately and appears in the manager console.</p></div>
+        <div class="booking-shell">
+          <aside class="booking-copy">
+            <span class="eyebrow">Find the arena</span><h2>Make your<br>next move.</h2>
+            <p>Bring your friends, choose your setup and get ready for a better kind of game night.</p>
+            <div class="contact-list"><div><span>↗</span><strong id="address">Add your venue address</strong></div><div><span>↗</span><strong id="phone">Add your contact number</strong></div><div><span>↗</span><strong id="hours">Add your opening hours</strong></div></div>
+          </aside>
+          <form class="booking-form" id="bookingForm">
+            <div class="form-grid"><label>Your name<input name="name" autocomplete="name" maxlength="100" placeholder="Player name" required></label><label>Phone number<input name="phone" type="tel" autocomplete="tel" pattern="[+0-9 ()-]{7,20}" placeholder="+91 98765 43210" required></label></div>
+            <label>Email address (optional)<input name="email" type="email" autocomplete="email" maxlength="160" placeholder="you@example.com"></label>
+            <div class="form-grid"><label>Visit date<input name="date" type="date" required></label><label>Preferred time<input name="time" type="time" required></label></div>
+            <div class="form-grid"><label>Duration<select name="durationMinutes"><option value="60">1 hour</option><option value="90">1.5 hours</option><option value="120">2 hours</option><option value="180">3 hours</option><option value="240">4 hours</option></select></label><label>Players<input name="party" type="number" min="1" max="20" value="1" required></label></div>
+            <label>Choose an available PC<select name="hostId" required><option value="">Choose a date and time first</option></select></label>
+            <label>Anything we should know?<textarea name="notes" placeholder="Game, team size, special requests..."></textarea></label>
+            <button class="button" type="submit">Confirm reservation ↗</button>
+            <p class="form-note" id="formStatus" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer><div class="wrap footer-inner"><span>© <span id="year"></span> <span id="footerName">NEXUS ARENA</span>. Play fair. Play together.</span><div class="footer-links"><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="refunds.html">Cancellations</a></div></div></footer>
+
+  <script>
+    const $ = (s) => document.querySelector(s);
+    const setText = (id, value) => { const node = document.getElementById(id); if (node) node.textContent = value || ''; };
+    const form = document.getElementById('bookingForm');
+    const status = document.getElementById('formStatus');
+    const hostSelect = form.elements.hostId;
+    const menuToggle = document.getElementById('menuToggle');
+    const nav = document.getElementById('navLinks');
+    menuToggle.addEventListener('click', () => {
+      const open = nav.classList.toggle('open');
+      menuToggle.setAttribute('aria-expanded', String(open));
+    });
+    nav.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
+      nav.classList.remove('open'); menuToggle.setAttribute('aria-expanded', 'false');
+    }));
+    const localToday = new Date();
+    form.elements.date.min = [localToday.getFullYear(), String(localToday.getMonth()+1).padStart(2,'0'), String(localToday.getDate()).padStart(2,'0')].join('-');
+    function makeCard(item, kind) {
+      const card = document.createElement('article');
+      card.className = kind === 'offer' ? 'price-card' : 'event';
+      const title = document.createElement('h3'); title.textContent = item.title || 'Venue update';
+      const detail = document.createElement('p'); detail.textContent = item.detail || '';
+      const meta = document.createElement('span'); meta.className = kind === 'offer' ? 'plan' : 'event-type'; meta.textContent = item.meta || item.type || '';
+      if (kind === 'offer') { card.append(meta, title, detail); }
+      else { const date = document.createElement('span'); date.className = 'event-date'; date.textContent = item.meta || ''; const body = document.createElement('div'); body.append(title, detail); card.append(date, body, meta); }
+      return card;
+    }
+    async function loadWebsite() {
+      try {
+        const response = await fetch('/api/public/website', { cache: 'no-store' });
+        if (!response.ok) throw new Error('Website settings unavailable');
+        const data = await response.json(), venue = data.content || {};
+        const name = venue.name || data.cafeName || 'Gaming lounge';
+        setText('brandName', name); setText('brandMark', (name.trim()[0] || 'N').toUpperCase());
+        setText('footerName', name); setText('tagline', venue.tagline || '');
+        setText('address', venue.address || 'Address not published');
+        setText('phone', venue.phone || 'Contact the venue');
+        setText('hours', venue.hours || 'Opening hours not published');
+        setText('hoursNote', venue.hours || 'Check venue opening hours');
+        setText('hourlyValue', venue.hourlyPrice ? (String(venue.hourlyPrice).match(/[₹$€£]/) ? venue.hourlyPrice : (data.currency || '₹') + venue.hourlyPrice) : 'Ask venue');
+        setText('dayValue', venue.dayPrice ? (String(venue.dayPrice).match(/[₹$€£]/) ? venue.dayPrice : (data.currency || '₹') + venue.dayPrice) : 'Ask venue');
+        setText('squadValue', venue.squadPrice ? (String(venue.squadPrice).match(/[₹$€£]/) ? venue.squadPrice : (data.currency || '₹') + venue.squadPrice) : 'Ask venue');
+        document.title = name + ' | Gaming lounge';
+        const offers = document.getElementById('offersList'); offers.replaceChildren();
+        (venue.offers || []).forEach(item => offers.append(makeCard(item, 'offer')));
+        if (!offers.children.length) { const p = document.createElement('p'); p.className='muted'; p.textContent='No active offers have been published yet.'; offers.append(p); }
+        const events = document.getElementById('eventList'); events.replaceChildren();
+        (venue.events || []).forEach(item => events.append(makeCard(item, 'event')));
+        if (!events.children.length) { const p = document.createElement('p'); p.className='muted'; p.textContent='No upcoming events have been published yet.'; events.append(p); }
+      } catch (error) { status.textContent = 'Venue details could not be loaded. Please try again later.'; }
+    }
+    let availabilityRequest = 0;
+    async function refreshAvailability() {
+      const date = form.elements.date.value, time = form.elements.time.value, duration = form.elements.durationMinutes.value;
+      if (!date || !time) { hostSelect.innerHTML = '<option value="">Choose a date and time first</option>'; return; }
+      const startAt = new Date(date + 'T' + time).toISOString();
+      const request = ++availabilityRequest;
+      hostSelect.innerHTML = '<option value="">Checking available PCs…</option>';
+      try {
+        const url = '/api/public/availability?startAt=' + encodeURIComponent(startAt) + '&durationMinutes=' + encodeURIComponent(duration);
+        const response = await fetch(url, { cache: 'no-store' }), data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Could not check availability');
+        if (request !== availabilityRequest) return;
+        hostSelect.replaceChildren();
+        if (!data.hosts.length) { const option=document.createElement('option'); option.value=''; option.textContent='No PCs available for this time'; hostSelect.append(option); status.textContent='No PCs are available for that slot. Try another time or duration.'; return; }
+        const first=document.createElement('option'); first.value=''; first.textContent='Select a PC'; hostSelect.append(first);
+        data.hosts.forEach(host => { const option=document.createElement('option'); option.value=host.id; option.textContent=host.name; hostSelect.append(option); });
+        status.textContent = data.hosts.length + ' PC(s) available for this slot.';
+      } catch (error) { if(request===availabilityRequest){hostSelect.innerHTML='<option value="">Availability check failed</option>';status.textContent=error.message;} }
+    }
+    ['date','time','durationMinutes'].forEach(name => form.elements[name].addEventListener('change', refreshAvailability));
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      const data = new FormData(form), hostId = Number(data.get('hostId'));
+      if (!hostId) { status.textContent = 'Choose an available PC before confirming.'; return; }
+      const startAt = new Date(data.get('date') + 'T' + data.get('time')).toISOString();
+      const button = form.querySelector('button[type="submit"]'); button.disabled = true; status.textContent = 'Confirming your reservation…';
+      try {
+        const response = await fetch('/api/public/reservations', {
+          method: 'POST', headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ name:data.get('name'), phone:data.get('phone'), email:data.get('email'), hostId,
+            startAt, durationMinutes:Number(data.get('durationMinutes')), notes:data.get('notes') })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Reservation could not be confirmed');
+        status.textContent = 'Reservation confirmed · #' + result.reservation.id + ' · ' + result.reservation.host + '. Your booking is saved in the venue manager console.';
+        form.reset(); await refreshAvailability();
+      } catch (error) { status.textContent = error.message; await refreshAvailability(); }
+      finally { button.disabled = false; }
+    });
+    loadWebsite();
+    setText('year', new Date().getFullYear());
+  </script>
+</body>
+</html>
