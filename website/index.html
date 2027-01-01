@@ -300,9 +300,9 @@
       <div class="wrap">
         <div class="section-top"><div><span class="eyebrow">Stay for one more round</span><h2>Pick your<br><span>session.</span></h2></div><p>Use these editable pass types as a starting point. Set your real prices and inclusions before publishing.</p></div>
         <div class="pricing-grid">
-          <article class="price-card"><span class="plan">01 / Drop in</span><h3>Hourly</h3><div class="price" id="hourlyPrice">₹— <small>/ hour</small></div><p>Flexible play for a quick session or a spontaneous visit.</p><a href="#book">Reserve hourly ↗</a></article>
-          <article class="price-card featured"><span class="plan">02 / Stay longer</span><h3>Day pass</h3><div class="price" id="dayPrice">₹— <small>/ day</small></div><p>One pass, more time to play. Configure the session rules for your venue.</p><a href="#book">Get a day pass ↗</a></article>
-          <article class="price-card"><span class="plan">03 / Squad up</span><h3>Squad pack</h3><div class="price" id="squadPrice">₹— <small>/ group</small></div><p>Bring the crew together for a shared session or private booking.</p><a href="#book">Book your squad ↗</a></article>
+          <article class="price-card"><span class="plan">01 / Drop in</span><h3>Hourly</h3><div class="price" ><span id="hourlyValue">₹—</span> <small>/ hour</small></div><p>Flexible play for a quick session or a spontaneous visit.</p><a href="#book">Reserve hourly ↗</a></article>
+          <article class="price-card featured"><span class="plan">02 / Stay longer</span><h3>Day pass</h3><div class="price" ><span id="dayValue">₹—</span> <small>/ day</small></div><p>One pass, more time to play. Configure the session rules for your venue.</p><a href="#book">Get a day pass ↗</a></article>
+          <article class="price-card"><span class="plan">03 / Squad up</span><h3>Squad pack</h3><div class="price" ><span id="squadValue">₹—</span> <small>/ group</small></div><p>Bring the crew together for a shared session or private booking.</p><a href="#book">Book your squad ↗</a></article>
         </div>
       </div>
     </section>
@@ -376,9 +376,9 @@
     setText("phone", VENUE.phone);
     setText("hours", VENUE.hours);
     setText("hoursNote", VENUE.hours);
-    setText("hourlyPrice", VENUE.hourlyPrice);
-    setText("dayPrice", VENUE.dayPrice);
-    setText("squadPrice", VENUE.squadPrice);
+    setText("hourlyValue", VENUE.hourlyPrice);
+    setText("dayValue", VENUE.dayPrice);
+    setText("squadValue", VENUE.squadPrice);
     setText("year", new Date().getFullYear());
     document.title = VENUE.name + " | Gaming lounge";
     const toggle = document.getElementById("menuToggle");
