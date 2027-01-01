@@ -301,7 +301,7 @@ const api = async (m, p, b) => {
   }
   // Public website content + reservation lifecycle (public booking -> manager list -> cancel).
   const webContent = { name:'Test Arena', tagline:'Test venue', address:'Test address', phone:'+919999999999', email:'test@example.com', hours:'10am–10pm', hourlyPrice:'₹100', dayPrice:'₹500', squadPrice:'₹300', offers:[{title:'Test offer',detail:'Test detail',meta:'Today'}], events:[{title:'Test event',detail:'Test detail',meta:'Tomorrow',type:'Community'}] };
-  r = await api('put', '/settings', { website_content:webContent }); assert.equal(r.status, undefined, 'website content settings save');
+  r = await api('put', '/settings', { website_content:webContent }); assert.equal(r.status, 200, 'website content settings save'); assert.equal(JSON.parse(r.website_content).name, 'Test Arena', 'website content is persisted');
   const publicSite = await (await fetch(base + '/api/public/website')).json();
   assert.equal(publicSite.content.name, 'Test Arena', 'public website receives saved venue name');
   assert.equal(publicSite.content.offers[0].title, 'Test offer', 'public website receives saved offers');
