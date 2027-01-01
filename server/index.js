@@ -29,11 +29,12 @@ let accCache = { at: 0, pc: '', staff: '' };
 const access = () => { if (Date.now() - accCache.at > 3000) accCache = { at: Date.now(), pc: gs('allow_pc_nets') || '', staff: gs('allow_staff_nets') || '' }; return accCache; };
 app.use((req, res, next) => {
   if (req.path === '/site' || req.path.startsWith('/site/') || req.path.startsWith('/api/public/')) return next();
-  if (req.path.startsWith('/api/replication') || req.path.startsWith('/socket.io')) return next();    // sockets are checked per namespace below
+  if (req.path.startsWith('/api/replication') || req.path.startsWith('/socket.io') || req.path === '/webhooks/pinelabs') return next();    // sockets are checked per namespace below
   if (req.path.startsWith('/api/client-files/')) { if (ipAllowed(access().pc, req.ip)) return next(); return res.status(403).type('text/plain').send('This network is not allowed.'); }   // PCs fetch files with their own token
   if (ipAllowed(access().staff, req.ip)) return next();
   res.status(403).type('text/plain').send('This network is not allowed to use the console.');
 });
+app.post('/webhooks/pinelabs', express.raw({ type: 'application/json', limit: '1mb' }), require('./pinelabs').handleWebhook);
 app.use(express.json({ limit: '2mb' }));
 app.use('/api/replication', require('./cluster').primaryRouter());
 app.use('/api', router);
@@ -106,10 +107,12 @@ cli.on('connection', (socket) => {
   socket.on('admin:exit', (_d, ack) => ack && ack(socket.data.hostId ? engine.adminExit(socket.data.hostId) : { ok: true }));
   socket.on('admin:log', (d) => { if (socket.data.hostId && d && typeof d === 'object') engine.adminAudit(socket.data.hostId, d); });
   socket.on('inventory', (list) => { if (socket.data.hostId) engine.setInventory(socket.data.hostId, list); });
-  socket.on('order', (d, ack) => ack && ack(engine.createOrder(socket.data.hostId, d && d.items, d && d.paymentMethod)));
-  socket.on('topup', (d, ack) => ack && ack(engine.createTopup(socket.data.hostId, d && d.amount)));
+  socket.on('order', async (d, ack) => { if (!ack) return; if (!d || d.paymentMethod !== 'upi') return ack(engine.createOrder(socket.data.hostId, d && d.items, d && d.paymentMethod)); try { ack(await require('./pinelabs').createCheckout(socket.data.hostId, 'food', { items: d && d.items })); } catch (e) { ack({ error: e.message || 'Could not start payment' }); } });
+  socket.on('topup', async (d, ack) => { if (!ack) return; try { ack(await require('./pinelabs').createCheckout(socket.data.hostId, 'topup', { amount: d && d.amount })); } catch (e) { ack({ error: e.message || 'Could not start payment' }); } });
   socket.on('disconnect', () => engine.disconnectHost(socket));
 });
+
+app.get('/payment-return', (_req, res) => res.type('html').send('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Payment status</title><main style="font:16px system-ui;max-width:560px;margin:12vh auto;padding:24px"><h1>Thanks for your payment attempt</h1><p>Your payment status is being confirmed securely by Pine Labs. You can return to Cafe Manager; your wallet or order updates only after the server receives and verifies the payment notification.</p></main>'));
 
 server.listen(PORT, () => {
   console.log(`Cafe manager listening on ${useTls ? 'https' : 'http'}://localhost:${PORT}  (first login: admin / admin, change it)`);
