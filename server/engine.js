@@ -275,7 +275,7 @@ class Engine extends EventEmitter {
   }
 
   tick() {
-    for (const [oid, o] of this.orders) if (now() - o.ts > 900) { this.orders.delete(oid); this.changed(); }
+    for (const [oid, o] of this.orders) if (!o.paid && now() - o.ts > 900) { this.orders.delete(oid); this.changed(); }
     const open = db.prepare('SELECT * FROM sessions WHERE ended IS NULL').all();
     for (const s of open) {
       try {
