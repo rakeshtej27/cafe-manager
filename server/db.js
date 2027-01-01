@@ -84,7 +84,8 @@ const DEFAULT_SETTINGS = {
   host_autoregister: '1', enroll_key: '', wallpaper: 'aurora',
   bill_name: '', bill_address: '', bill_phone: '', bill_gstin: '', bill_footer: 'Thank you! Visit again.', bill_prefix: 'INV-', bill_paper: '80mm',
   tax_mode: 'none', tax_time_cgst: '9', tax_time_sgst: '9', tax_food_cgst: '2.5', tax_food_sgst: '2.5',
-  bill_extra_name: '', bill_extra_pct: '0', bill_extra_applies: 'both', bill_round: '0', backup_keep_days: '14', network_labels: '{}', network_vlans: '{}', staff_perms: '{}', allow_pc_nets: process.env.CAFE_PC_NETS || '', allow_staff_nets: process.env.CAFE_STAFF_NETS || '', repl_key: '', staff_pc_user: 'cafestaff', library_dirs: '[]', lancache_enabled: '0', lancache_size_gb: '500', lancache_dir: '/srv/lancache', lancache_ip: '', lancache_upstream_dns: '8.8.8.8', staff_pc_pass: '', terms_enabled: '1', terms_title: 'Terms and Conditions', terms_text: DEFAULT_TERMS, client_message: 'Welcome! Ask staff to create an account.'
+  bill_extra_name: '', bill_extra_pct: '0', bill_extra_applies: 'both', bill_round: '0', backup_keep_days: '14', network_labels: '{}', network_vlans: '{}', staff_perms: '{}', allow_pc_nets: process.env.CAFE_PC_NETS || '', allow_staff_nets: process.env.CAFE_STAFF_NETS || '', repl_key: '', staff_pc_user: 'cafestaff', library_dirs: '[]', lancache_enabled: '0', lancache_size_gb: '500', lancache_dir: '/srv/lancache', lancache_ip: '', lancache_upstream_dns: '8.8.8.8', staff_pc_pass: '', terms_enabled: '1', terms_title: 'Terms and Conditions', terms_text: DEFAULT_TERMS, client_message: 'Welcome! Ask staff to create an account.',
+  website_content: '{"name":"NEXUS ARENA","tagline":"A gaming lounge built for big plays, late-night sessions and the people you want on your team.","address":"","phone":"","email":"","hours":"","hourlyPrice":"","dayPrice":"","squadPrice":"","offers":[],"events":[]}'
 };
 const getSetting = (k) => { const r = db.prepare('SELECT value FROM settings WHERE key=?').get(k); return r ? r.value : DEFAULT_SETTINGS[k]; };
 const allSettings = () => { const o = { ...DEFAULT_SETTINGS }; for (const r of db.prepare('SELECT * FROM settings').all()) o[r.key] = r.value; return o; };
@@ -124,6 +125,13 @@ try { db.exec('ALTER TABLE hosts ADD COLUMN reserved_note TEXT'); } catch (e) {}
 try { db.exec('ALTER TABLE hosts ADD COLUMN wallpaper TEXT'); } catch (e) {}      // NULL = use the cafe-wide wallpaper
 db.exec(`CREATE TABLE IF NOT EXISTS wallpapers (id INTEGER PRIMARY KEY, name TEXT NOT NULL, data TEXT NOT NULL, created INTEGER)`);
 db.exec(`CREATE TABLE IF NOT EXISTS terms_log (id INTEGER PRIMARY KEY, ts INTEGER, user_id INTEGER, host_id INTEGER, version TEXT)`);
+db.exec(`CREATE TABLE IF NOT EXISTS reservations (
+  id INTEGER PRIMARY KEY, customer_name TEXT NOT NULL, phone TEXT NOT NULL, email TEXT,
+  host_id INTEGER NOT NULL REFERENCES hosts(id), start_at TEXT NOT NULL, end_at TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'confirmed', source TEXT NOT NULL DEFAULT 'offline',
+  notes TEXT, created_by TEXT, created_at INTEGER NOT NULL, cancelled_at INTEGER, cancelled_by TEXT
+)`);
+db.exec('CREATE INDEX IF NOT EXISTS idx_reservations_host_time ON reservations(host_id,status,start_at,end_at)');
 db.exec(`CREATE TABLE IF NOT EXISTS bills (
   id INTEGER PRIMARY KEY, number TEXT, ts INTEGER, operator_id INTEGER, session_id INTEGER, total REAL, json TEXT)`);
 seed();
