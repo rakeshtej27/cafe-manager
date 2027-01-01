@@ -178,11 +178,11 @@ function renderOrders(){
  box.innerHTML=(silent?'<div class="snd" data-snd>Click here to enable the order sound</div>':'')
   +os.map(o=>{
    const host=esc((st.hosts.find(h=>h.id===o.hostId)||{}).name||'PC');
-   const topup=o.kind==='topup',upi=topup||o.paymentMethod==='upi';
-   const heading=topup?'Wallet recharge':upi?'Food order · UPI payment':'New food order';
-   const detail=topup?`${esc(o.userName||'Customer')} · Verify the UPI transaction before crediting`:o.lines.map(l=>`${l.qty}× ${esc(l.name)}`).join(', ')+(upi?' · Verify UPI transaction before accepting':'');
+   const topup=o.kind==='topup',paid=!!o.paid,upi=topup||o.paymentMethod==='upi';
+   const heading=topup?'Wallet recharge':paid?'Paid food order':upi?'Food order · UPI payment':'New food order';
+   const detail=topup?`${esc(o.userName||'Customer')} · Verify the UPI transaction before crediting`:o.lines.map(l=>`${l.qty}× ${esc(l.name)}`).join(', ')+(paid?' · Payment confirmed automatically by Pine Labs':upi?' · Verify UPI transaction before accepting':'');
    const amount=topup?o.amount:o.total;
-   return `<div class="order"><div class="grow"><b>${heading} · ${host}</b><div>${detail}</div><b>${cur(amount)}</b></div><button class="pri" data-oa="acc" data-id="${o.id}" ${upi?'data-verify="1"':''}>${topup?'Verify & credit':upi?'Verify & accept':'Accept'}</button><button data-oa="rej" data-id="${o.id}">Decline</button></div>`;
+   return `<div class="order"><div class="grow"><b>${heading} · ${host}</b><div>${detail}</div><b>${cur(amount)}</b></div><button class="pri" data-oa="acc" data-id="${o.id}" ${upi&&!paid?'data-verify="1"':''}>${paid?'Accept paid order':topup?'Verify & credit':upi?'Verify & accept':'Accept'}</button>${paid?'':`<button data-oa="rej" data-id="${o.id}">Decline</button>`}</div>`;
   }).join('')}
 $('#orders').onclick=async e=>{
  if(e.target.closest('[data-snd]')){audio();return renderOrders()}
@@ -528,7 +528,7 @@ main.addEventListener('click',e=>{
 /* ---------- billing setup (admin) ---------- */
 const BILLF=[
  ['Business details on the bill',[['bill_name','Name on bill (blank = cafe name)'],['bill_address','Address','textarea'],['bill_phone','Phone'],['bill_gstin','GSTIN / tax number'],['bill_footer','Footer message','textarea'],['bill_prefix','Bill number prefix'],['currency','Currency symbol'],['bill_paper','Paper','select',[['80mm','Receipt printer (80 mm)'],['a4','A4 page']]]]],
- ['UPI payments', [['upi_id','UPI ID / VPA for customer QR payments']]],
+ ['Pine Labs payments', []],
  ['Tax',[['tax_mode','Tax','select',[['none','No tax'],['exclusive','Add tax on top of prices'],['inclusive','Prices already include tax']]]]],
  ['Computer time: CGST and SGST',[['tax_time_cgst','CGST %','number'],['tax_time_sgst','SGST %','number']]],
  ['Food and drinks: CGST and SGST',[['tax_food_cgst','CGST %','number'],['tax_food_sgst','SGST %','number']]],
@@ -537,7 +537,7 @@ const BILLF=[
 async function renderBilling(){
  const s=await api('get','/settings');
  $('#sbody').innerHTML=`<form class="stack" id="bf2" style="max-width:520px">${BILLF.map(([h,fs])=>`<h3 style="font-size:15px;margin-top:8px">${h}</h3>${fs.map(([k,l,t,o])=>`<div><label for="b_${k}">${l}</label>${t==='select'?`<select id="b_${k}">${o.map(([v,x])=>`<option value="${v}" ${String(s[k])===v?'selected':''}>${x}</option>`).join('')}</select>`:t==='textarea'?`<textarea id="b_${k}" rows="2">${esc(s[k])}</textarea>`:`<input id="b_${k}" ${t==='number'?'type="number" step="0.01" min="0"':''} value="${esc(s[k])}">`}</div>`).join('')}`).join('')}
- <button class="pri">Save billing settings</button><p class="muted">Check GST rates with your accountant. With "add tax on top", the amounts on the bill are before tax; with "prices already include tax", the tax is worked out from the price. An extra charge is added on the amount before tax and is not taxed.</p></form>`;
+ <p class="muted">Customer wallet and food payments now use Pine Labs hosted checkout. Configure the Pine Labs client ID, client secret and Base64 webhook secret as environment variables on the server, then register the public HTTPS webhook URL /webhooks/pinelabs in your Pine Labs dashboard. Never enter payment gateway secrets in this console.</p><button class="pri">Save billing settings</button><p class="muted">Check GST rates with your accountant. With "add tax on top", the amounts on the bill are before tax; with "prices already include tax", the tax is worked out from the price. An extra charge is added on the amount before tax and is not taxed.</p></form>`;
  $('#bf2').onsubmit=async e=>{e.preventDefault();const b={};BILLF.forEach(([,fs])=>fs.forEach(([k])=>b[k]=$('#b_'+k).value));await act(()=>api('put','/settings',b),'Billing settings saved');await refreshMe()}}
 
 /* ---------- apps: pick from a PC, bulk actions, who can use what ---------- */
